@@ -22,9 +22,9 @@ const resources = [
     title: "Catálogo general B2B",
     category: "Catalogo",
     description: "Marcas y familias de productos que trabajamos para empresas, organismos y revendedores.",
-    href: "/catalogo.pdf",
+    href: "/catalogo",
     icon: FileText,
-    action: "Descargar catálogo",
+    action: "Ver catálogo",
   },
   {
     title: "Brochure institucional Bartez",
@@ -118,8 +118,8 @@ export default function Descargas() {
                 <h2 className="mt-1 font-display text-[19px] font-semibold text-[#11142a]">{resource.title}</h2>
                 <p className="mt-1 text-[13.5px] leading-relaxed text-slate-600">{resource.description}</p>
               </div>
-              <a href={resource.href} download className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand shadow-[0_18px_32px_-18px_rgba(0,70,234,0.7)] hover:bg-brand-bright px-4 py-2.5 text-[13px] font-bold text-white transition hover:-translate-y-0.5">
-                <Download size={15} /> {resource.action}
+              <a href={resource.href} download={resource.href.endsWith(".pdf") || undefined} className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand shadow-[0_18px_32px_-18px_rgba(0,70,234,0.7)] hover:bg-brand-bright px-4 py-2.5 text-[13px] font-bold text-white transition hover:-translate-y-0.5">
+                {resource.href.endsWith(".pdf") ? <Download size={15} /> : <ArrowRight size={15} />} {resource.action}
               </a>
             </article>
           ))}

@@ -259,9 +259,9 @@ export default function Rfq() {
                         className="text-brand"
                         strokeWidth={1.8}
                       />
-                      <h3 className="mt-3 text-[13px] font-bold text-ink">
+                      <h2 className="mt-3 text-[13px] font-bold text-ink">
                         {h.title}
-                      </h3>
+                      </h2>
                       <p className="mt-1 text-[12px] leading-relaxed text-slate-600">
                         {h.text}
                       </p>
