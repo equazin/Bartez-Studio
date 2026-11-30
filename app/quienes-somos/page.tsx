@@ -146,8 +146,8 @@ export default function QuienesSomosPage() {
           </>
         }
         intro={company.description}
-        image="/photos/bartez-operations-hero-v2.webp"
-        imageAlt="Equipo Bartez y operaciones tecnológicas"
+        image="/photos/datacenter.jpg"
+        imageAlt="Infraestructura de servidores en un centro de datos"
         imagePriority
         mediaLabel="Bartez Tecnología"
         mediaTitle="Experiencia comercial directa desde 2008."
@@ -160,7 +160,7 @@ export default function QuienesSomosPage() {
         metrics={[
           { value: "18", label: "años de experiencia" },
           { value: "2008", label: "año de fundación" },
-          { value: "10k+", label: "clientes" },
+          { value: company.clients, label: "clientes" },
         ]}
         actions={[
           { label: "Hablar con Bartez", href: whatsappLinks.general, external: true, icon: MessageCircle },

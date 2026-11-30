@@ -117,8 +117,8 @@ export default function ComoTrabajamosPage() {
           </>
         }
         intro="Cotizamos en 24 hs hábiles, conseguimos el equipamiento que necesitás y lo entregamos con garantía oficial a todo el país. De punta a punta hablás con el mismo asesor."
-        image="/photos/home/warehouse-hero.jpg"
-        imageAlt="Logística de abastecimiento IT"
+        image="/photos/home/hero-it-equipment-transparent.png"
+        imageAlt="Equipamiento IT corporativo: notebook, workstation, monitor y red"
         imagePriority
         mediaLabel="Modelo operativo"
         mediaTitle="Del pedido a la entrega en 4 pasos."

@@ -18,11 +18,16 @@ import {
 } from "lucide-react";
 import { company, partners } from "@/constants";
 import { capabilities } from "@/lib/capabilities";
+import { getDynamicSuccessCases } from "@/lib/db-content";
+import { CaseListCard } from "@/components/CaseListCard";
 import { CookieBanner } from "@/components/CookieBanner";
 import { CorporateSolutionsShowcase } from "@/components/CorporateSolutionsShowcase";
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
 import { buildWhatsAppUrl, whatsappLinks } from "@/lib/whatsapp";
+
+const HERO_IMAGE = "/photos/home/hero-it-equipment-transparent.png";
+const HERO_IMAGE_ALT = "Notebook, workstation, monitor, switch, cámara IP y access point corporativos";
 
 const heroProof = [
   { icon: ClipboardList, title: "Cotización en 24 hs", text: "hábiles y sin compromiso" },
@@ -53,7 +58,7 @@ const audienceCards = [
     text: "Sumate a nuestro canal mayorista.",
     href: "/revendedores",
     cta: "Alta de revendedor",
-    image: "/photos/bartez-operations-hero-v2.webp",
+    image: "/photos/products/switch.jpg",
     bullets: ["Precios y condiciones exclusivas", "Abastecimiento a pedido", "Acompañamiento comercial"],
   },
   {
@@ -67,9 +72,9 @@ const audienceCards = [
   },
 ];
 
-// La lista `capabilities` vive en lib/capabilities.ts y se comparte con /casos
-// (fallback cuando no hay casos autorizados publicados). En home mostramos
-// solo las primeras 4 — el resto se ve en /casos.
+// Prueba social de la home: casos reales autorizados. Si no hubiera ninguno
+// publicado, se muestran las capacidades genéricas (mismo fallback que /casos).
+const HOME_CASES = 3;
 const homeCapabilities = capabilities.slice(0, 4);
 
 function BandButton({
@@ -107,7 +112,9 @@ function ProofItem({ icon: Icon, title, text }: { icon: LucideIcon; title: strin
   );
 }
 
-export function HomeBlueWholesale() {
+export async function HomeBlueWholesale() {
+  const cases = (await getDynamicSuccessCases()).slice(0, HOME_CASES);
+
   return (
     <>
       <main id="main-content" className="home-blue min-h-screen w-full max-w-full overflow-hidden bg-[#eef1f5] text-ink">
@@ -118,40 +125,22 @@ export function HomeBlueWholesale() {
               inset-y-0 de la foto no se estira detrás de la fila de íconos
               de abajo (que vive en su propio bloque, fuera de este wrapper). */}
           <div className="relative overflow-hidden">
-            {/* Desktop (lg+): foto full-bleed a la derecha, sin card flotante
-                ni huecos de canvas alrededor. Degradado ancho (8 paradas en
-                50 puntos de ancho) para que se funda como niebla. */}
-            <div className="absolute inset-y-0 right-0 hidden w-[78%] lg:block">
+            {/* La imagen muestra el equipamiento que se cotiza, sobre el mismo
+                canvas del hero (PNG transparente). No se usa foto de depósito:
+                Bartez trabaja a pedido, sin stock propio. */}
+            <div className="absolute inset-y-0 right-0 hidden w-[54%] lg:block">
               <Image
-                src="/photos/bartez-operations-hero-v2.webp"
-                alt="Operación y logística de Bartez Tecnología"
+                src={HERO_IMAGE}
+                alt={HERO_IMAGE_ALT}
                 fill
                 priority
-                sizes="78vw"
-                className="object-cover"
+                sizes="54vw"
+                className="object-contain object-center"
               />
-              <div className="absolute inset-0 bg-[linear-gradient(90deg,#eef1f5_0%,#eef1f5_20%,rgba(238,241,245,0.97)_30%,rgba(238,241,245,0.85)_38%,rgba(238,241,245,0.6)_46%,rgba(238,241,245,0.32)_54%,rgba(238,241,245,0.12)_62%,rgba(238,241,245,0)_72%)]" />
-              <div className="absolute bottom-6 right-6 rounded-xl bg-white/94 px-4 py-2 text-[12px] font-black text-ink shadow-sm backdrop-blur-sm">
-                Operación y logística propia · Rosario
-              </div>
             </div>
 
-            {/* Mobile (< lg): la foto pasa a ser una banda horizontal arriba
-                con degradado vertical — nunca se fuerza el corte lateral en
-                pantallas angostas. */}
-            <div className="relative h-[200px] overflow-hidden lg:hidden">
-              <Image
-                src="/photos/bartez-operations-hero-v2.webp"
-                alt="Operación y logística de Bartez Tecnología"
-                fill
-                priority
-                sizes="100vw"
-                className="object-cover"
-              />
-              <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(238,241,245,0)_60%,#eef1f5_100%)]" />
-              <div className="absolute bottom-3 left-4 rounded-xl bg-white/94 px-3 py-1.5 text-[11px] font-black text-ink shadow-sm backdrop-blur-sm">
-                Operación propia · Rosario
-              </div>
+            <div className="relative h-[200px] lg:hidden">
+              <Image src={HERO_IMAGE} alt={HERO_IMAGE_ALT} fill priority sizes="100vw" className="object-contain" />
             </div>
 
             <div className="relative z-10 mx-auto max-w-[1320px] px-6 pb-10 pt-8 lg:px-10 lg:pb-12 lg:pt-16">
@@ -254,15 +243,26 @@ export function HomeBlueWholesale() {
           <div className="mx-auto max-w-[1320px] px-6 lg:px-10">
             <div className="mb-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
               <div>
-                <p className="text-[12px] font-semibold uppercase tracking-[0.17em] text-brand">Capacidades demostradas</p>
+                <p className="text-[12px] font-semibold uppercase tracking-[0.17em] text-brand">
+                  {cases.length > 0 ? "Casos reales" : "Capacidades demostradas"}
+                </p>
                 <h2 className="mt-2 max-w-[24ch] font-display text-[clamp(26px,3.5vw,38px)] font-semibold tracking-[-0.04em] text-ink">
-                  Operaciones que resolvemos, más allá de vender un equipo suelto.
+                  {cases.length > 0
+                    ? "Clientes reales, proyectos verificables."
+                    : "Operaciones que resolvemos, más allá de vender un equipo suelto."}
                 </h2>
               </div>
               <Link href="/casos" className="inline-flex items-center gap-1.5 text-[13px] font-black text-brand">
                 Ver todos los casos <ArrowRight size={15} />
               </Link>
             </div>
+            {cases.length > 0 ? (
+              <div className="no-scrollbar -mx-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3">
+                {cases.map((item) => (
+                  <CaseListCard key={item.id} item={item} headingLevel="h3" className="w-[82%] flex-none snap-start sm:w-auto" />
+                ))}
+              </div>
+            ) : (
             <div className="no-scrollbar -mx-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4">
               {homeCapabilities.map((item) => (
                 <Link
@@ -285,6 +285,7 @@ export function HomeBlueWholesale() {
                 </Link>
               ))}
             </div>
+            )}
             <div className="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-blue-100 bg-white px-6 py-5">
               <p className="text-[13.5px] leading-relaxed text-slate-600">
                 ¿Un proyecto que no encaja en ninguna categoría? Contanos el contexto y armamos una propuesta.

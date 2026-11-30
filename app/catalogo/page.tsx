@@ -135,7 +135,7 @@ export default function CatalogoPage() {
           </>
         }
         intro="Explorá las 12 familias que trabajamos. No publicamos precios ni stock en tiempo real — confirmamos modelos, alternativas y plazos cuando recibimos tu consulta, con comparación multi-marca cuando corresponde."
-        image="/photos/hero-products-combo.png"
+        image="/photos/home/hero-it-equipment-transparent.png"
         imageAlt="Equipamiento tecnológico Bartez"
         imagePriority
         mediaLabel="Portfolio B2B"

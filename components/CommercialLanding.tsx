@@ -60,7 +60,7 @@ const processSteps = [
 
 const defaultProfile = {
   eyebrow: "Soluciones Bartez",
-  image: "/photos/hero-products-combo.png",
+  image: "/photos/home/hero-it-equipment-transparent.png",
   mediaTitle: "Una propuesta preparada con contexto real.",
   mediaSubtitle: "Relevamos necesidad, alcance y restricciones antes de cotizar.",
   label: "B2B",

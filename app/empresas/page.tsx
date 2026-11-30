@@ -19,7 +19,7 @@ import {
   InternalPageShell,
   InternalSection,
 } from "@/components/InternalPage";
-import { contact } from "@/constants";
+import { company, contact } from "@/constants";
 
 export const metadata: Metadata = pageMetadata("/empresas", {
   title: "Soluciones IT para Empresas",
@@ -84,7 +84,7 @@ export default function EmpresasPage() {
           </>
         }
         intro="Equipamos empresas de todos los rubros con tecnología de primera línea. Notebooks, servidores, redes, workstations y periféricos con asesoramiento profesional y cobertura nacional."
-        image="/photos/hero-products-combo.png"
+        image="/photos/home/hero-it-equipment-transparent.png"
         imageAlt="Equipamiento corporativo para empresas"
         imagePriority
         mediaLabel="Proyecto corporativo"
@@ -97,7 +97,7 @@ export default function EmpresasPage() {
         ]}
         metrics={[
           { value: "18", label: "años en el rubro" },
-          { value: "10k+", label: "clientes atendidos" },
+          { value: company.clients, label: "clientes atendidos" },
           { value: "ARG", label: "cobertura nacional" },
         ]}
         actions={[
