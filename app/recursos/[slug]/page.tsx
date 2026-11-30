@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Clock, Eye, MessageCircle } from "lucide-react";
@@ -25,17 +26,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const article = await getDynamicArticleBySlug(slug);
   if (!article) return {};
-  return {
-    title: `${article.title} | Bartez Tecnología`,
+  return pageMetadata(`/recursos/${article.slug}`, {
+    title: article.title,
     description: article.metaDescription,
-    alternates: { canonical: `/recursos/${article.slug}` },
-    openGraph: {
-      title: article.title,
-      description: article.metaDescription,
-      type: "article",
-      url: `${company.url}/recursos/${article.slug}`,
-    },
-  };
+    openGraph: { type: "article" },
+  });
 }
 
 async function isAdminPreview(): Promise<boolean> {

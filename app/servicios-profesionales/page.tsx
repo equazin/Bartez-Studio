@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import {
   ArrowRight,
   Cctv,
@@ -29,19 +30,16 @@ import { company } from "@/constants";
 import { safeJsonLd } from "@/lib/json-ld";
 import { whatsappLinks } from "@/lib/whatsapp";
 
-export const metadata: Metadata = {
-  title: "Servicios profesionales y proyectos llave en mano | Bartez Tecnología",
+export const metadata: Metadata = pageMetadata("/servicios-profesionales", {
+  title: "Servicios profesionales y proyectos llave en mano",
   description:
     "Proyectos IT llave en mano: relevamiento, propuesta con alcance, provisión de equipamiento, coordinación de instaladores partners para el despliegue físico y puesta en marcha.",
-  alternates: { canonical: "/servicios-profesionales" },
   openGraph: {
-    title: "Servicios profesionales y proyectos llave en mano | Bartez Tecnología",
+    title: "Servicios profesionales y proyectos llave en mano",
     description:
       "Un solo interlocutor: equipos, materiales, instalación coordinada y factura A. Coordinación técnica propia con instaladores partners.",
-    url: `${company.url}/servicios-profesionales`,
-    type: "website",
   },
-};
+});
 
 const serviceJsonLd = {
   "@context": "https://schema.org",

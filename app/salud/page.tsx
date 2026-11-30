@@ -1,20 +1,18 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { Cctv, Database, Laptop, Network, Server, ShieldCheck } from "lucide-react";
 import { CommercialLanding } from "@/components/CommercialLanding";
 
-export const metadata: Metadata = {
-  title: "Soluciones IT para salud — Bartez Tecnología",
+export const metadata: Metadata = pageMetadata("/salud", {
+  title: "Soluciones IT para salud",
   description:
     "Equipamiento, redes segmentadas, servidores con fuentes redundantes, backup y videovigilancia para clínicas, centros médicos y organizaciones de salud.",
-  alternates: { canonical: "/salud" },
   openGraph: {
-    title: "Soluciones IT para salud — Bartez Tecnología",
+    title: "Soluciones IT para salud",
     description:
       "Infraestructura crítica 24/7 para salud: servidores redundantes, backup, redes segmentadas, PCs y notebooks para admisión, historias clínicas y profesionales.",
-    url: "https://bartez.com.ar/salud",
-    type: "website",
   },
-};
+});
 
 export default function SaludPage() {
   return (

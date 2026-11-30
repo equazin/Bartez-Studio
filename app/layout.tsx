@@ -34,7 +34,6 @@ export const metadata: Metadata = {
   title: seo.title,
   description: seo.description,
   keywords: seo.keywords,
-  alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     locale: "es_AR",

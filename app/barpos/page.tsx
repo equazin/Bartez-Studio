@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -27,19 +28,16 @@ import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 
-export const metadata: Metadata = {
-  title: "BarPOS 4.0 - Punto de venta electrónico | Bartez Tecnología",
+export const metadata: Metadata = pageMetadata("/barpos", {
+  title: "BarPOS 4.0 - Punto de venta electrónico",
   description:
     "BarPOS 4.0: equipamiento, software, implementación y soporte para comercios. Consultá precio vigente o condiciones para distribuidores por WhatsApp.",
-  alternates: { canonical: "/barpos" },
   openGraph: {
-    title: "BarPOS 4.0 - Punto de venta electrónico | Bartez Tecnología",
+    title: "BarPOS 4.0 - Punto de venta electrónico",
     description:
       "Solución de punto de venta para comercios con controladora fiscal homologada, software, periféricos, implementación y soporte.",
-    url: "https://bartez.com.ar/barpos",
-    type: "website",
   },
-};
+});
 
 const productCards = [
   {

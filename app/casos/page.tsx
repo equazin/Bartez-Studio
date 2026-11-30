@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { ArrowRight, FileText, MessageCircle } from "lucide-react";
 import {
@@ -12,11 +13,11 @@ import { capabilities } from "@/lib/capabilities";
 import { getDynamicSuccessCases } from "@/lib/db-content";
 import { whatsappLinks } from "@/lib/whatsapp";
 
-export const metadata: Metadata = {
-  title: "Casos de éxito - Bartez Tecnología",
-  description: "Proyectos y cuentas activas documentados y autorizados por clientes de Bartez.",
-  alternates: { canonical: "/casos" },
-};
+export const metadata: Metadata = pageMetadata("/casos", {
+  title: "Casos de éxito",
+  description:
+    "Casos reales de clientes de Bartez Tecnología: proyectos de equipamiento e infraestructura IT y cuentas recurrentes, documentados y autorizados por cada empresa.",
+});
 
 export default async function CasosPage() {
   const cases = await getDynamicSuccessCases();

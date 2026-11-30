@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import type { LucideIcon } from "lucide-react";
 import { ArrowRight, Building2, CheckCircle2, Globe, Landmark, MessageCircle, Network, Rocket, School, Sparkles, Store, Truck } from "lucide-react";
 import {
@@ -13,19 +14,16 @@ import { company } from "@/constants";
 import { safeJsonLd } from "@/lib/json-ld";
 import { whatsappLinks } from "@/lib/whatsapp";
 
-export const metadata: Metadata = {
-  title: "Quienes somos - Bartez Tecnología",
+export const metadata: Metadata = pageMetadata("/quienes-somos", {
+  title: "Quiénes somos",
   description:
     "Conocé la historia, misión y valores de Bartez Tecnología. Dieciocho años en el rubro distribuyendo tecnología para empresas, organismos y revendedores en toda Argentina desde Rosario.",
-  alternates: { canonical: "/quienes-somos" },
   openGraph: {
-    title: "Quienes somos - Bartez Tecnología",
+    title: "Quiénes somos",
     description:
       "Distribuidor mayorista IT desde 2008 en Rosario. Operatoria con empresas, organismos públicos, educación y canal de revendedores en toda Argentina.",
-    url: `${company.url}/quienes-somos`,
-    type: "website",
   },
-};
+});
 
 const organizationJsonLd = {
   "@context": "https://schema.org",

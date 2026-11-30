@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, MessageCircle } from "lucide-react";
@@ -20,18 +21,12 @@ export async function generateMetadata({
   const { slug } = await params;
   const guide = getDownloadGuide(slug);
   if (!guide) return {};
-  return {
+  return pageMetadata(`/descargas/${guide.slug}`, {
     title: guide.metaTitle,
     description: guide.metaDescription,
     keywords: guide.keywords,
-    alternates: { canonical: `/descargas/${guide.slug}` },
-    openGraph: {
-      title: guide.metaTitle,
-      description: guide.metaDescription,
-      url: `${company.url}/descargas/${guide.slug}`,
-      type: "article",
-    },
-  };
+    openGraph: { type: "article" },
+  });
 }
 
 function renderBlock(block: DownloadBlock, index: number) {

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { ArrowRight, ChevronDown, MessageCircle } from "lucide-react";
 import {
   InternalCta,
@@ -11,19 +12,16 @@ import { allFaqs, faqCategories } from "@/lib/faqs-hub";
 import { safeJsonLd } from "@/lib/json-ld";
 import { whatsappLinks } from "@/lib/whatsapp";
 
-export const metadata: Metadata = {
-  title: "Preguntas frecuentes B2B IT | Bartez Tecnología",
+export const metadata: Metadata = pageMetadata("/preguntas-frecuentes", {
+  title: "Preguntas frecuentes B2B IT",
   description:
     "Todas las dudas frecuentes sobre proceso de compra, proyectos corporativos, sector público, garantías, workstations por software y canal de revendedores en un solo lugar.",
-  alternates: { canonical: "/preguntas-frecuentes" },
   openGraph: {
-    title: "Preguntas frecuentes B2B IT | Bartez Tecnología",
+    title: "Preguntas frecuentes B2B IT",
     description:
       "Compra corporativa, licitaciones, workstations profesionales, RMA, servicios llave en mano y canal — respuestas rápidas por categoría.",
-    url: `${company.url}/preguntas-frecuentes`,
-    type: "website",
   },
-};
+});
 
 export default function PreguntasFrecuentesPage() {
   const faqs = allFaqs();

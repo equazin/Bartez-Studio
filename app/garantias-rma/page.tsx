@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { AlertCircle, ArrowRight, CheckCircle2, Clock, FileCheck2, HelpCircle, Mail, MessageCircle, Package, RefreshCw, Shield, Truck, Wrench } from "lucide-react";
 import {
   InternalChecklist,
@@ -9,11 +10,11 @@ import {
 } from "@/components/InternalPage";
 import { contact } from "@/constants";
 
-export const metadata: Metadata = {
-  title: "Garantías y RMA - Bartez Tecnología",
+export const metadata: Metadata = pageMetadata("/garantias-rma", {
+  title: "Garantías y RMA",
   description:
     "Conocé cómo acompaña Bartez las consultas de garantía y el proceso de RMA según las condiciones aplicables a cada producto y fabricante.",
-};
+});
 
 const steps = [
   { num: "01", icon: HelpCircle, title: "Detectas el problema", desc: "El equipo presenta una falla o defecto durante el período de garantía." },

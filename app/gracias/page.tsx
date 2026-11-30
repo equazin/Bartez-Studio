@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { CheckCircle2, ArrowLeft, MessageCircle } from "lucide-react";
 import { contact, company } from "../../constants";
 import { ConversionTracker } from "./tracker";
 
-export const metadata: Metadata = {
-  title: "¡Gracias! Recibimos tu consulta — Bartez Tecnología",
+export const metadata: Metadata = pageMetadata("/gracias", {
+  title: "¡Gracias! Recibimos tu consulta",
   description: "Tu consulta fue recibida. Un asesor comercial revisará el contexto y se pondrá en contacto.",
   robots: { index: false, follow: false },
-};
+});
 
 export default function Gracias() {
   const wa = `https://wa.me/${contact.whatsappNumber}?text=${encodeURIComponent(contact.whatsappMessage)}`;

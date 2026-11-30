@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -31,14 +32,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const vertical = verticals.find((item) => item.slug === slug);
   if (!vertical) return {};
-  const url = `${company.url}/soluciones/${vertical.slug}`;
-  return {
+  return pageMetadata(`/soluciones/${vertical.slug}`, {
     title: vertical.metaTitle,
     description: vertical.metaDescription,
     keywords: vertical.keywords,
-    alternates: { canonical: `/soluciones/${vertical.slug}` },
-    openGraph: { title: vertical.metaTitle, description: vertical.metaDescription, url, type: "website" },
-  };
+    openGraph: { images: null },
+  });
 }
 
 export default async function VerticalPage({

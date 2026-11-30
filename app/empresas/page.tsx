@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import {
   ArrowRight,
   CheckCircle2,
@@ -20,11 +21,11 @@ import {
 } from "@/components/InternalPage";
 import { contact } from "@/constants";
 
-export const metadata: Metadata = {
-  title: "Soluciones IT para Empresas - Bartez Tecnología",
+export const metadata: Metadata = pageMetadata("/empresas", {
+  title: "Soluciones IT para Empresas",
   description:
     "Equipamiento, infraestructura y servicios IT para empresas argentinas. Notebooks corporativas, servidores, redes y workstations con asesoramiento técnico y condiciones B2B.",
-};
+});
 
 const services = [
   {

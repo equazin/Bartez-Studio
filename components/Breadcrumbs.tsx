@@ -44,6 +44,12 @@ const SEGMENT_LABELS: Record<string, string> = {
   casos: "Casos",
 };
 
+// Segmentos sin página índice propia: a dónde lleva la miga (null = sin enlace).
+const SEGMENT_HREFS: Record<string, string | null> = {
+  soluciones: "/catalogo",
+  legales: null,
+};
+
 function labelFor(segment: string, parent?: string): string {
   if (parent === "soluciones") {
     const vertical = verticals.find((item) => item.slug === segment);
@@ -68,7 +74,7 @@ function buildCrumbs(pathname: string): Crumb[] {
     const isLast = index === segments.length - 1;
     crumbs.push({
       label: labelFor(segment, parent),
-      href: isLast ? undefined : acc,
+      href: isLast ? undefined : segment in SEGMENT_HREFS ? (SEGMENT_HREFS[segment] ?? undefined) : acc,
     });
   });
   return crumbs;
@@ -97,8 +103,8 @@ export function Breadcrumbs() {
             <span>Inicio</span>
           </Link>
         </li>
-        {crumbs.map((crumb) => (
-          <li key={`${crumb.label}-${crumb.href ?? "current"}`} className="flex items-center gap-1.5">
+        {crumbs.map((crumb, index) => (
+          <li key={`${index}-${crumb.label}`} className="flex items-center gap-1.5">
             <ChevronRight size={13} className="text-slate-400" aria-hidden="true" />
             {crumb.href ? (
               <Link
@@ -107,6 +113,8 @@ export function Breadcrumbs() {
               >
                 {crumb.label}
               </Link>
+            ) : index < crumbs.length - 1 ? (
+              <span className="px-1.5 py-1 font-semibold text-slate-600">{crumb.label}</span>
             ) : (
               <span
                 aria-current="page"

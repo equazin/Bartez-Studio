@@ -1,20 +1,18 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { Cloud, HardDrive, KeyRound, Mail, RefreshCw, Users } from "lucide-react";
 import { CommercialLanding } from "@/components/CommercialLanding";
 
-export const metadata: Metadata = {
-  title: "Cloud y licenciamiento corporativo — Bartez Tecnología",
+export const metadata: Metadata = pageMetadata("/cloud-licenciamiento", {
+  title: "Cloud y licenciamiento corporativo",
   description:
     "Microsoft 365, Azure, Google Workspace y licencias corporativas (Windows Server, ESET, Adobe) con onboarding, backup 365 y renovación gestionada.",
-  alternates: { canonical: "/cloud-licenciamiento" },
   openGraph: {
-    title: "Cloud y licenciamiento corporativo — Bartez Tecnología",
+    title: "Cloud y licenciamiento corporativo",
     description:
       "Suscripciones Microsoft 365, Google Workspace, Azure y licencias corporativas con onboarding, migración de correo y backup de la nube.",
-    url: "https://bartez.com.ar/cloud-licenciamiento",
-    type: "website",
   },
-};
+});
 
 export default function CloudLicenciamientoPage() {
   return (

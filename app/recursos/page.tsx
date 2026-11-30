@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Clock, FileText, MessageCircle } from "lucide-react";
@@ -12,11 +13,11 @@ import { whatsappLinks } from "@/lib/whatsapp";
 
 export const revalidate = 3600;
 
-export const metadata: Metadata = {
-  title: "Recursos para decisiones de tecnología | Bartez Tecnología",
-  description: "Guías prácticas para evaluar infraestructura, equipos y continuidad tecnológica en empresas.",
-  alternates: { canonical: "/recursos" },
-};
+export const metadata: Metadata = pageMetadata("/recursos", {
+  title: "Recursos para decisiones de tecnología",
+  description:
+    "Guías prácticas para evaluar servidores, redes, notebooks, workstations, videovigilancia y seguridad informática antes de comprar tecnología para tu empresa.",
+});
 
 export default async function Recursos() {
   const articles = await getDynamicArticles();

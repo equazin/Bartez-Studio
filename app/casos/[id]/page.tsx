@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, MessageCircle } from "lucide-react";
@@ -19,17 +20,11 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const id = Number((await params).id);
   const item = Number.isInteger(id) ? await getDynamicSuccessCaseById(id) : null;
   if (!item) return {};
-  return {
-    title: `${item.title} | Bartez Tecnología`,
+  return pageMetadata(`/casos/${item.id}`, {
+    title: item.title,
     description: item.description,
-    alternates: { canonical: `/casos/${item.id}` },
-    openGraph: {
-      title: item.title,
-      description: item.description,
-      url: `${company.url}/casos/${item.id}`,
-      images: [{ url: item.coverImage }],
-    },
-  };
+    openGraph: { images: item.coverImage ? [item.coverImage] : undefined },
+  });
 }
 
 export default async function CasePage({ params }: { params: Promise<{ id: string }> }) {

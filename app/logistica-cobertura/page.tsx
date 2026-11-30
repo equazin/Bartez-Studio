@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { Boxes, Building2, Clock, MapPinned, PackageCheck, Truck } from "lucide-react";
 import { CommercialLanding } from "@/components/CommercialLanding";
 
-export const metadata: Metadata = { title: "Logística y cobertura — Bartez Tecnología", description: "Coordinación de entregas tecnológicas para empresas, organismos y revendedores en Argentina." };
+export const metadata: Metadata = pageMetadata("/logistica-cobertura", { title: "Logística y cobertura", description: "Entregas de equipamiento tecnológico a todo el país desde Rosario: coordinación por destino, volumen y sedes, con plazos confirmados en cada cotización." });
 
 export default function LogisticaCoberturaPage() {
   return <CommercialLanding title="Logística tecnológica con cobertura nacional." intro="Coordinamos cada operación según cantidad, destino, urgencia y modalidad de entrega. La disponibilidad y los plazos se confirman en cada cotización." intent="quote" whatsappDetails={["Consulta: logística y cobertura"]} items={[

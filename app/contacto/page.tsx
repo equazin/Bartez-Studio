@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { ArrowRight, Clock3, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import {
   InternalHero,
@@ -10,11 +11,11 @@ import { Map } from "@/components/Map";
 import { ContactWhatsAppForm } from "@/components/ContactWhatsAppForm";
 import { whatsappLinks } from "@/lib/whatsapp";
 
-export const metadata: Metadata = {
-  title: "Contacto - Bartez Tecnología",
+export const metadata: Metadata = pageMetadata("/contacto", {
+  title: "Contacto",
   description:
     "Contactá a Bartez Tecnología por WhatsApp, email o teléfono. Estamos en Rosario, Santa Fe, con atención a todo el país. Respondemos en 24 hs hábiles.",
-};
+});
 
 const channels = [
   {

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { ArrowRight, HelpCircle, MessageCircle, ShieldCheck } from "lucide-react";
 import {
@@ -10,10 +11,10 @@ import {
 import { faq } from "@/constants";
 import { whatsappLinks } from "@/lib/whatsapp";
 
-export const metadata: Metadata = {
-  title: "Centro de ayuda - Bartez Tecnología",
-  description: "Preguntas frecuentes, garantías, RMA y canales de atención de Bartez.",
-};
+export const metadata: Metadata = pageMetadata("/ayuda", {
+  title: "Centro de ayuda",
+  description: "Centro de ayuda de Bartez Tecnología: preguntas frecuentes, gestión de garantías y RMA, condiciones de pago, logística y canales de atención comercial.",
+});
 
 const helpLinks = [
   {

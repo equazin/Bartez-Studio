@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { ArrowRight, BookOpen, CheckCircle2, GraduationCap, Laptop, Mail, MessageCircle, Monitor, Network, Package, School, Server, Users } from "lucide-react";
 import {
   InternalChecklist,
@@ -10,11 +11,11 @@ import {
 } from "@/components/InternalPage";
 import { contact } from "@/constants";
 
-export const metadata: Metadata = {
-  title: "Tecnología para Educación - Bartez Tecnología",
+export const metadata: Metadata = pageMetadata("/educacion", {
+  title: "Tecnología para Educación",
   description:
     "Equipamiento IT para escuelas, colegios, institutos y universidades. Laboratorios de computación, tablets, redes y servidores para el sector educativo argentino.",
-};
+});
 
 const solutions = [
   { icon: Laptop, title: "Laboratorios de computación", description: "PCs y notebooks para aulas de informática, con imagen educativa y acceso a red." },

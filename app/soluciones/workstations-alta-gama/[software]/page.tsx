@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -37,21 +38,11 @@ export async function generateMetadata({
   const { software } = await params;
   const entry = getWorkstationSoftware(software);
   if (!entry) return {};
-  const url = `${company.url}/soluciones/workstations-alta-gama/${entry.slug}`;
-  return {
+  return pageMetadata(`/soluciones/workstations-alta-gama/${entry.slug}`, {
     title: entry.metaTitle,
     description: entry.metaDescription,
     keywords: entry.keywords,
-    alternates: {
-      canonical: `/soluciones/workstations-alta-gama/${entry.slug}`,
-    },
-    openGraph: {
-      title: entry.metaTitle,
-      description: entry.metaDescription,
-      url,
-      type: "website",
-    },
-  };
+  });
 }
 
 export default async function WorkstationSoftwarePage({

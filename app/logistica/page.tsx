@@ -1,20 +1,18 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { Barcode, Cctv, Laptop, MapPinned, Server, Wifi } from "lucide-react";
 import { CommercialLanding } from "@/components/CommercialLanding";
 
-export const metadata: Metadata = {
-  title: "Soluciones IT para logística — Bartez Tecnología",
+export const metadata: Metadata = pageMetadata("/logistica", {
+  title: "Soluciones IT para logística",
   description:
     "WiFi de depósito con UniFi, captura de códigos, servidores para WMS/TMS y coordinación multi-sede para operadores logísticos, distribución y e-commerce.",
-  alternates: { canonical: "/logistica" },
   openGraph: {
-    title: "Soluciones IT para logística — Bartez Tecnología",
+    title: "Soluciones IT para logística",
     description:
       "Cobertura WiFi para naves, lectores y etiquetado, servidores para WMS/TMS, videovigilancia y coordinación de despliegue multi-sede con instaladores partners.",
-    url: "https://bartez.com.ar/logistica",
-    type: "website",
   },
-};
+});
 
 export default function LogisticaPage() {
   return (

@@ -1,20 +1,18 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { Database, Eye, KeyRound, LockKeyhole, Network, ShieldCheck } from "lucide-react";
 import { CommercialLanding } from "@/components/CommercialLanding";
 
-export const metadata: Metadata = {
-  title: "Ciberseguridad para empresas — Bartez Tecnología",
+export const metadata: Metadata = pageMetadata("/ciberseguridad", {
+  title: "Ciberseguridad para empresas",
   description:
     "Firewalls Fortinet, WatchGuard y Sophos, endpoint ESET/Microsoft Defender, MFA, backup 3-2-1 y segmentación por VLAN para empresas y organismos en Argentina.",
-  alternates: { canonical: "/ciberseguridad" },
   openGraph: {
-    title: "Ciberseguridad para empresas — Bartez Tecnología",
+    title: "Ciberseguridad para empresas",
     description:
       "Capas de protección práctica: perímetro con firewalls, endpoint, identidad con MFA, backup con RPO/RTO y segmentación de red.",
-    url: "https://bartez.com.ar/ciberseguridad",
-    type: "website",
   },
-};
+});
 
 export default function CiberseguridadPage() {
   return (

@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { Building2, Calendar, CheckCircle2, CreditCard, FileText, ReceiptText } from "lucide-react";
 import { CommercialLanding } from "@/components/CommercialLanding";
 
-export const metadata: Metadata = { title: "Medios de pago y condiciones B2B — Bartez Tecnología", description: "Consultá medios de pago y condiciones comerciales para operaciones tecnológicas B2B." };
+export const metadata: Metadata = pageMetadata("/medios-de-pago", { title: "Medios de pago y condiciones B2B", description: "Medios de pago y condiciones comerciales para compras tecnológicas B2B: Factura A, transferencia y plazos sujetos a evaluación, detallados en cada cotización." });
 
 export default function MediosDePagoPage() {
   return <CommercialLanding title="Condiciones comerciales para cada operación B2B." intro="Las alternativas de pago se informan junto con la cotización y se evalúan según cliente, monto, recurrencia y disponibilidad. No publicamos condiciones genéricas que puedan resultar engañosas." intent="quote" whatsappDetails={["Consulta: medios de pago y condiciones comerciales"]} items={[

@@ -1,24 +1,22 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { ArrowLeft, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { InternalPageShell } from "@/components/InternalPage";
 import { RmaForm } from "@/components/RmaForm";
 import { company } from "@/constants";
 
-export const metadata: Metadata = {
-  title: "Iniciar caso de RMA / Garantía - Bartez Tecnología",
+export const metadata: Metadata = pageMetadata("/garantias-rma/nuevo", {
+  title: "Iniciar caso de RMA / Garantía",
   description:
     "Formulario para iniciar un caso de garantía o RMA con Bartez Tecnología. Recibí un número de caso y respuesta inicial en 48 hs hábiles.",
-  alternates: { canonical: "/garantias-rma/nuevo" },
   robots: { index: false, follow: true },
   openGraph: {
-    title: "Iniciar caso de RMA / Garantía - Bartez Tecnología",
+    title: "Iniciar caso de RMA / Garantía",
     description:
       "Formulario dedicado para gestión de garantía o RMA. Con número de caso de referencia y respuesta en 48 hs hábiles.",
-    url: `${company.url}/garantias-rma/nuevo`,
-    type: "website",
   },
-};
+});
 
 export default function NuevoRmaPage() {
   return (

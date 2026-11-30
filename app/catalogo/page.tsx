@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, MessageCircle } from "lucide-react";
@@ -11,19 +12,16 @@ import {
 import { company } from "@/constants";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 
-export const metadata: Metadata = {
-  title: "Catálogo de soluciones IT - Bartez Tecnología",
+export const metadata: Metadata = pageMetadata("/catalogo", {
+  title: "Catálogo de soluciones IT",
   description:
     "Familias IT para empresas y organismos: notebooks, workstations alta gama, servidores, redes, WiFi multi-sede, CCTV, cableado, energía y BarPOS. Cotización real en 24 hs.",
-  alternates: { canonical: "/catalogo" },
   openGraph: {
-    title: "Catálogo de soluciones IT - Bartez Tecnología",
+    title: "Catálogo de soluciones IT",
     description:
       "12 familias B2B: notebooks, workstations alta gama, servidores rack, redes Cisco/Aruba/UniFi, CCTV, cableado y racks, energía UPS, y BarPOS.",
-    url: `${company.url}/catalogo`,
-    type: "website",
   },
-};
+});
 
 const families = [
   {

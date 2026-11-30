@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { ArrowRight, Building, Building2, ClipboardCheck, FileSignature, FileText, Globe, GraduationCap, Handshake, Headphones, HeartPulse, Landmark, Mail, MessageCircle, Package, Receipt, ShieldCheck, Timer } from "lucide-react";
 import {
   InternalChecklist,
@@ -12,19 +13,16 @@ import { company, contact } from "@/constants";
 import { safeJsonLd } from "@/lib/json-ld";
 import { whatsappLinks } from "@/lib/whatsapp";
 
-export const metadata: Metadata = {
-  title: "Tecnología para el Sector Público - Bartez Tecnología",
+export const metadata: Metadata = pageMetadata("/gobierno", {
+  title: "Tecnología para el Sector Público",
   description:
     "Provisión de equipamiento IT para organismos públicos, municipios, ministerios y entidades estatales en Argentina. Cotizaciones para licitaciones y compras directas.",
-  alternates: { canonical: "/gobierno" },
   openGraph: {
-    title: "Tecnología para el Sector Público - Bartez Tecnología",
+    title: "Tecnología para el Sector Público",
     description:
       "Cotizaciones formales para organismos con validez de oferta, deal registration, factura A y experiencia con COMPR.AR y SIPAF.",
-    url: `${company.url}/gobierno`,
-    type: "website",
   },
-};
+});
 
 const serviceJsonLd = {
   "@context": "https://schema.org",

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import { FileText } from "lucide-react";
 import { company, legalPages } from "@/constants";
@@ -16,12 +17,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const page = legalPages.find((item) => item.slug === slug);
   if (!page) return {};
-  return {
-    title: `${page.title} | ${company.name}`,
+  return pageMetadata(`/legales/${page.slug}`, {
+    title: page.title,
     description: page.intro.slice(0, 155),
-    alternates: { canonical: `/legales/${page.slug}` },
     robots: { index: true, follow: true },
-  };
+  });
 }
 
 export default async function LegalPage({ params }: { params: Promise<{ slug: string }> }) {

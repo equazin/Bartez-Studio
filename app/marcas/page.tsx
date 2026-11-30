@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import { ArrowRight, CheckCircle2, MessageCircle, Package } from "lucide-react";
 import {
@@ -10,11 +11,11 @@ import {
 } from "@/components/InternalPage";
 import { buildWhatsAppUrl, whatsappLinks } from "@/lib/whatsapp";
 
-export const metadata: Metadata = {
-  title: "Marcas que trabajamos - Bartez Tecnología",
+export const metadata: Metadata = pageMetadata("/marcas", {
+  title: "Marcas que trabajamos",
   description:
     "Conoce las marcas de tecnología que trabajamos para empresas, organismos y revendedores: Dell, Lenovo, HP, Cisco, Intel, AMD, Kingston y más.",
-};
+});
 
 const brands = [
   { name: "Dell", logo: "/logos/dell.png", category: "Servidores, notebooks, workstations y storage", products: ["PowerEdge", "Latitude", "Precision", "PowerVault"] },

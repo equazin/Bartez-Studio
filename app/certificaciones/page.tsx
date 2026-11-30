@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import { ArrowRight, Award, Briefcase, Building2, FileCheck2, Lock, MessageCircle, Recycle, ShieldCheck, Truck } from "lucide-react";
 import {
@@ -33,18 +34,16 @@ const operatedBrands = [
   { name: "Vertiv", logo: "/logos/vertiv.png" },
 ];
 
-export const metadata: Metadata = {
-  title: "Certificaciones y respaldos - Bartez Tecnología",
-  description: "Documentación comercial y respaldos verificables de Bartez Tecnología.",
-  alternates: { canonical: "/certificaciones" },
+export const metadata: Metadata = pageMetadata("/certificaciones", {
+  title: "Certificaciones y respaldos",
+  description:
+    "Revendedor autorizado Lenovo, Dell, HP, Aruba y Cisco. Documentación comercial y respaldos verificables de Bartez Tecnología para compras B2B y sector público.",
   openGraph: {
-    title: "Certificaciones y respaldos - Bartez Tecnología",
+    title: "Certificaciones y respaldos",
     description:
       "Revendedor autorizado Lenovo, Dell, HP, Aruba y Cisco. Documentación comercial verificable para procesos B2B y sector público.",
-    url: `${company.url}/certificaciones`,
-    type: "website",
   },
-};
+});
 
 // Organization + partner tiers: describe la relación formal con fabricantes.
 // Motores de búsqueda usan este dato para autorizar / desautorizar claims.

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import {
   ArrowRight,
   BadgeCheck,
@@ -21,11 +22,11 @@ import {
 } from "@/components/InternalPage";
 import { whatsappLinks } from "@/lib/whatsapp";
 
-export const metadata: Metadata = {
-  title: "Revendedores y Canal IT - Bartez Tecnología",
+export const metadata: Metadata = pageMetadata("/revendedores", {
+  title: "Revendedores y Canal IT",
   description:
     "Sumate al canal de distribución de Bartez Tecnología. Condiciones B2B, marcas líderes, soporte comercial y técnico. Revende tecnología de primera línea en todo Argentina.",
-};
+});
 
 const benefits = [
   {

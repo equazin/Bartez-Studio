@@ -1,20 +1,18 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { Cctv, Cpu, HardHat, Network, Server, Wifi } from "lucide-react";
 import { CommercialLanding } from "@/components/CommercialLanding";
 
-export const metadata: Metadata = {
-  title: "Soluciones IT para industria — Bartez Tecnología",
+export const metadata: Metadata = pageMetadata("/industria", {
+  title: "Soluciones IT para industria",
   description:
     "Equipamiento, workstations CTO/BTO para CAD, redes de planta con instaladores partners, servidores para virtualización y CCTV para plantas industriales en Argentina.",
-  alternates: { canonical: "/industria" },
   openGraph: {
-    title: "Soluciones IT para industria — Bartez Tecnología",
+    title: "Soluciones IT para industria",
     description:
       "Workstations CAD, WiFi de planta, servidores rack para virtualización, CCTV en predios industriales y proyectos llave en mano con instaladores partners.",
-    url: "https://bartez.com.ar/industria",
-    type: "website",
   },
-};
+});
 
 export default function IndustriaPage() {
   return (

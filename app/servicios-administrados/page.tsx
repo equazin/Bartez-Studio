@@ -1,20 +1,18 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { AlarmClock, BarChart3, Boxes, HeadphonesIcon, Server, ShieldCheck } from "lucide-react";
 import { CommercialLanding } from "@/components/CommercialLanding";
 
-export const metadata: Metadata = {
-  title: "Servicios IT administrados (MSP) — Bartez Tecnología",
+export const metadata: Metadata = pageMetadata("/servicios-administrados", {
+  title: "Servicios IT administrados (MSP)",
   description:
     "Mesa de ayuda, monitoreo de servidores y red, gestión de endpoints y backup como servicio para empresas sin equipo IT propio o con equipo acotado.",
-  alternates: { canonical: "/servicios-administrados" },
   openGraph: {
-    title: "Servicios IT administrados (MSP) — Bartez Tecnología",
+    title: "Servicios IT administrados (MSP)",
     description:
       "Mesa de ayuda por SLA, monitoreo de infraestructura, gestión de licencias y backup gestionado para PyME y mediana empresa.",
-    url: "https://bartez.com.ar/servicios-administrados",
-    type: "website",
   },
-};
+});
 
 export default function ServiciosAdministradosPage() {
   return (

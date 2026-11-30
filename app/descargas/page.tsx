@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Download, FileText, MessageCircle, ShieldCheck } from "lucide-react";
 import {
@@ -7,7 +8,14 @@ import {
   InternalSection,
 } from "@/components/InternalPage";
 import { downloadGuides } from "@/lib/downloads";
+import { pageMetadata } from "@/lib/seo";
 import { whatsappLinks } from "@/lib/whatsapp";
+
+export const metadata: Metadata = pageMetadata("/descargas", {
+  title: "Descargas y guías técnicas",
+  description:
+    "Catálogo, brochure institucional y guías técnicas de Bartez Tecnología: comparativas de servidores, dimensionamiento de WiFi y CCTV, y plantilla RFQ.",
+});
 
 const resources = [
   {

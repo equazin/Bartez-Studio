@@ -1,20 +1,18 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { FileWarning, LifeBuoy, MapPin, MessageCircle, Package, Wrench } from "lucide-react";
 import { CommercialLanding } from "@/components/CommercialLanding";
 
-export const metadata: Metadata = {
-  title: "Soporte técnico corporativo — Bartez Tecnología",
+export const metadata: Metadata = pageMetadata("/soporte-corporativo", {
+  title: "Soporte técnico corporativo",
   description:
     "Soporte técnico corporativo por ticket para incidentes puntuales, gestión de garantía y RMA, coordinación con fabricantes y visitas on-site en zona Rosario.",
-  alternates: { canonical: "/soporte-corporativo" },
   openGraph: {
-    title: "Soporte técnico corporativo — Bartez Tecnología",
+    title: "Soporte técnico corporativo",
     description:
       "Canal de soporte técnico para empresas: incidentes puntuales, gestión de garantía, coordinación con fabricantes y on-site cuando corresponde.",
-    url: "https://bartez.com.ar/soporte-corporativo",
-    type: "website",
   },
-};
+});
 
 export default function SoporteCorporativoPage() {
   return (

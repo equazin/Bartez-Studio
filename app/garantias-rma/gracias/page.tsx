@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { Suspense } from "react";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, Clock, Mail, MessageCircle } from "lucide-react";
@@ -7,12 +8,11 @@ import { RmaCaseIdDisplay } from "@/components/RmaCaseIdDisplay";
 import { company, contact } from "@/constants";
 import { whatsappLinks } from "@/lib/whatsapp";
 
-export const metadata: Metadata = {
-  title: "Caso de RMA recibido - Bartez Tecnología",
+export const metadata: Metadata = pageMetadata("/garantias-rma/gracias", {
+  title: "Caso de RMA recibido",
   description: "Recibimos tu caso de RMA / garantía. Te respondemos en 48 hs hábiles.",
-  alternates: { canonical: "/garantias-rma/gracias" },
   robots: { index: false, follow: false },
-};
+});
 
 export default function GraciasRmaPage() {
   return (

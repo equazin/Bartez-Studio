@@ -1,20 +1,18 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { Banknote, CalendarClock, FileText, Handshake, RotateCcw, ShieldCheck } from "lucide-react";
 import { CommercialLanding } from "@/components/CommercialLanding";
 
-export const metadata: Metadata = {
-  title: "Renting y leasing tecnológico corporativo — Bartez Tecnología",
+export const metadata: Metadata = pageMetadata("/renting-leasing", {
+  title: "Renting y leasing tecnológico corporativo",
   description:
     "Renting IT y leasing operativo para empresas: notebooks, workstations y servidores con cuota mensual, mantenimiento incluido y renovación programada. Factura A.",
-  alternates: { canonical: "/renting-leasing" },
   openGraph: {
-    title: "Renting y leasing IT corporativo — Bartez Tecnología",
+    title: "Renting y leasing IT corporativo",
     description:
       "Notebooks, workstations y servidores como servicio con cuota mensual predecible, mantenimiento incluido y refresh programado del parque.",
-    url: "https://bartez.com.ar/renting-leasing",
-    type: "website",
   },
-};
+});
 
 export default function RentingLeasingPage() {
   return (
