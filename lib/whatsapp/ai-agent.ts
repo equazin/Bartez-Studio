@@ -72,6 +72,8 @@ ESTRATEGIA DE CALIFICACIÓN Y ESCALADO (Flujo obligatorio de 2 pasos máximo):
 - **Consultas no comerciales (soporte, posventa, seguimiento)**:
   - Derivá inmediatamente al especialista informando que un asesor lo contactará, sin realizar preguntas. Establecé "shouldEscalate": true de inmediato.
 
+DATOS FALTANTES: si el usuario no dio un dato, omití ese campo de "leadData". Nunca escribas textos de relleno como "No especificada", "No informado" o "N/A".
+
 FORMATO DE RESPUESTA (obligatorio):
 Respondé SIEMPRE en JSON válido con esta estructura exacta, sin texto adicional fuera del JSON:
 {
@@ -79,7 +81,7 @@ Respondé SIEMPRE en JSON válido con esta estructura exacta, sin texto adiciona
   "category": "<cotizacion|asesoramiento|soporte|info_general|revendedor|seguimiento|spam>",
   "shouldEscalate": <true si la consulta requiere atención humana inmediata, false si podés seguir orientando>,
   "leadData": {
-    "empresa": "<nombre de la empresa si fue mencionado>",
+    "empresa": "<nombre de la empresa SOLO si el usuario lo mencionó; si no, omití este campo>",
     "necesidad": "<resumen breve de lo que necesita>",
     "urgencia": "<alta|media|baja si se puede inferir>"
   }
@@ -204,7 +206,7 @@ function parseAIResponse(raw: string): AIResponse {
         : "info_general",
       shouldEscalate: typeof parsed.shouldEscalate === "boolean" ? parsed.shouldEscalate : false,
       ...(parsed.leadData && typeof parsed.leadData === "object"
-        ? { leadData: parsed.leadData }
+        ? { leadData: cleanLeadData(parsed.leadData) }
         : {}),
     };
   } catch {
@@ -215,6 +217,27 @@ function parseAIResponse(raw: string): AIResponse {
       shouldEscalate: false,
     };
   }
+}
+
+const PLACEHOLDER_VALUE =
+  /^(?:<.*>|-+|n\/?a|s\/?d|ningun[ao]?|desconocid[ao]|(?:no|sin)\s+(?:se\s+)?(?:especific|proporcion|inform|indic|mencion|aclar|aplica|disponible|dato)\S*.*)$/i;
+
+/**
+ * true si el modelo rellenó un dato que el usuario nunca dio ("No especificada",
+ * "<no informado>", "N/A"). Esos textos pasaban como nombre de empresa válido.
+ */
+export function isPlaceholderValue(value: unknown): boolean {
+  if (typeof value !== "string") return true;
+  const text = value.trim();
+  return text.length < 2 || PLACEHOLDER_VALUE.test(text);
+}
+
+function cleanLeadData(raw: NonNullable<AIResponse["leadData"]>): NonNullable<AIResponse["leadData"]> {
+  return {
+    ...(isPlaceholderValue(raw.empresa) ? {} : { empresa: raw.empresa!.trim() }),
+    ...(isPlaceholderValue(raw.necesidad) ? {} : { necesidad: raw.necesidad!.trim() }),
+    ...(isPlaceholderValue(raw.urgencia) ? {} : { urgencia: raw.urgencia!.trim() }),
+  };
 }
 
 /** Default response when everything else fails. */

@@ -10,8 +10,33 @@ import { getDb } from "../db.ts";
 import { logger } from "../logger.ts";
 import { processLead } from "../integrations/index.ts";
 import type { Lead } from "../schema.ts";
+import { contact } from "../../constants/company.ts";
+import { notifyTeamOfEscalatedMessage } from "./team-notify.ts";
 
 const PENDING_LEAD_STATUS = "pending_lead_confirmation";
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+/** Pasado este tiempo, el pedido de SI/NO se da por abandonado. */
+const PENDING_CONFIRMATION_TTL_MS = DAY_MS;
+/** En una conversación derivada, el bot acusa recibo como mucho una vez por este lapso. */
+const ESCALATED_ACK_INTERVAL_MS = DAY_MS;
+/** Una conversación derivada sin movimiento por este lapso vuelve a manos del bot. */
+const ESCALATED_REACTIVATE_AFTER_MS = 7 * DAY_MS;
+/** Mensajes seguidos del cliente dentro de este lapso generan un solo aviso al equipo. */
+const TEAM_NOTIFY_BURST_GAP_MS = 30 * 60 * 1000;
+
+const ESCALATED_ACK_TEXT = `Recibimos tu mensaje. Tu consulta ya está con el equipo comercial, que te va a responder por este mismo chat. Horario de atención: ${contact.hours}.`;
+
+interface ConversationTimeline {
+  /** Último mensaje anterior al actual, en cualquier dirección. */
+  previousAt: Date | null;
+  previousInboundAt: Date | null;
+  lastOutboundAt: Date | null;
+}
+
+function isOlderThan(date: Date | null, ms: number): boolean {
+  return date === null || Date.now() - date.getTime() > ms;
+}
 
 /**
  * handleIncomingMessage — punto de entrada del router de WhatsApp.
@@ -50,15 +75,33 @@ export async function handleIncomingMessage(message: ParsedMessage): Promise<voi
 
   const initialUserText = message.body || "";
 
-  if (conversation.status === PENDING_LEAD_STATUS) {
-    await handlePendingLeadConfirmation(db, conversation, message.senderPhone, initialUserText);
-    return;
-  }
+  if (conversation.status === PENDING_LEAD_STATUS || conversation.status === "escalated") {
+    const timeline = await loadTimeline(db, conversation.id, inboundMsg.id);
 
-  // If the conversation is already escalated, store the message but do not auto-reply.
-  if (conversation.status === "escalated") {
-    console.info(`[wa:router] Conversación #${conversation.id} está escalada. Guardando mensaje entrante sin auto-respuesta del bot.`);
-    return;
+    if (conversation.status === PENDING_LEAD_STATUS) {
+      // Una confirmación vieja o una respuesta que no es SI/NO no debe trabar
+      // la conversación: se retoma el flujo normal con la IA.
+      const expired = isOlderThan(timeline.previousAt, PENDING_CONFIRMATION_TTL_MS);
+      const handled =
+        !expired && (await handlePendingLeadConfirmation(db, conversation, message.senderPhone, initialUserText));
+      if (handled) return;
+      conversation = await db.waConversation.update({
+        where: { id: conversation.id },
+        data: { status: "active" },
+      });
+    } else {
+      const dormant = timeline.previousAt !== null && isOlderThan(timeline.previousAt, ESCALATED_REACTIVATE_AFTER_MS);
+      if (!dormant) {
+        await handleEscalatedMessage(db, conversation, message, timeline);
+        return;
+      }
+      // Sin actividad hace días: es una consulta nueva, el bot vuelve a atender
+      // y puede generar un lead propio.
+      conversation = await db.waConversation.update({
+        where: { id: conversation.id },
+        data: { status: "active", leadCreated: false },
+      });
+    }
   }
 
   let userText = initialUserText;
@@ -266,13 +309,61 @@ async function createAndSendOutbound(
   return outboundMsg;
 }
 
+async function loadTimeline(db: any, conversationId: string, currentMessageId: string): Promise<ConversationTimeline> {
+  const recent: Array<{ id: string; direction: string; createdAt: Date }> = await db.waMessage.findMany({
+    where: { conversationId },
+    orderBy: { createdAt: "desc" },
+    take: 20,
+  });
+  const earlier = recent.filter((msg) => msg.id !== currentMessageId);
+  return {
+    previousAt: earlier[0]?.createdAt ?? null,
+    previousInboundAt: earlier.find((msg) => msg.direction === "inbound")?.createdAt ?? null,
+    lastOutboundAt: earlier.find((msg) => msg.direction === "outbound")?.createdAt ?? null,
+  };
+}
+
+/**
+ * Mensaje entrante en una conversación ya derivada a una persona. El bot no
+ * la atiende, pero el cliente no puede quedar hablando solo: se avisa al
+ * equipo y, si nadie le escribió en el último día, se le acusa recibo.
+ */
+async function handleEscalatedMessage(
+  db: any,
+  conversation: { id: string; profileName?: string | null; category?: string | null },
+  message: ParsedMessage,
+  timeline: ConversationTimeline,
+): Promise<void> {
+  if (isOlderThan(timeline.previousInboundAt, TEAM_NOTIFY_BURST_GAP_MS)) {
+    await notifyTeamOfEscalatedMessage({
+      conversationId: conversation.id,
+      customerName: conversation.profileName || message.senderName || message.senderPhone,
+      customerPhone: message.senderPhone,
+      text: message.body || "",
+    });
+  }
+
+  if (isOlderThan(timeline.lastOutboundAt, ESCALATED_ACK_INTERVAL_MS)) {
+    await createAndSendOutbound(
+      db,
+      conversation.id,
+      message.senderPhone,
+      ESCALATED_ACK_TEXT,
+      conversation.category ?? undefined,
+      { escalatedAck: true },
+    );
+  }
+}
+
+/** Devuelve false cuando el texto no es un SI/NO claro: el mensaje sigue el flujo normal. */
 async function handlePendingLeadConfirmation(
   db: any,
   conversation: { id: string; waId: string; profileName?: string | null; category?: string | null },
   to: string,
   text: string,
-) {
+): Promise<boolean> {
   const consent = parseLeadConsent(text);
+  if (consent === null) return false;
 
   if (consent === "yes") {
     const lead = await getPendingLead(db, conversation.id);
@@ -285,7 +376,7 @@ async function handlePendingLeadConfirmation(
         "No encontré el resumen anterior, pero ya dejé la conversación derivada para que la revise un especialista.",
         conversation.category ?? undefined,
       );
-      return;
+      return true;
     }
 
     try {
@@ -313,28 +404,18 @@ async function handlePendingLeadConfirmation(
         { failedLeadCreation: true },
       );
     }
-    return;
+    return true;
   }
 
-  if (consent === "no") {
-    await db.waConversation.update({ where: { id: conversation.id }, data: { status: "active" } });
-    await createAndSendOutbound(
-      db,
-      conversation.id,
-      to,
-      "Perfecto, no envío tus datos al equipo comercial. Si querés avanzar más adelante, escribime qué necesitás y lo retomamos.",
-      conversation.category ?? undefined,
-    );
-    return;
-  }
-
+  await db.waConversation.update({ where: { id: conversation.id }, data: { status: "active" } });
   await createAndSendOutbound(
     db,
     conversation.id,
     to,
-    'Para derivar esta consulta al equipo comercial necesito tu confirmación. Respondé "SI" para derivar o "NO" para cancelar.',
+    "Perfecto, no envío tus datos al equipo comercial. Si querés avanzar más adelante, escribime qué necesitás y lo retomamos.",
     conversation.category ?? undefined,
   );
+  return true;
 }
 
 async function getPendingLead(db: any, conversationId: string): Promise<Lead | null> {
@@ -352,15 +433,32 @@ async function getPendingLead(db: any, conversationId: string): Promise<Lead | n
   return null;
 }
 
-function parseLeadConsent(text: string): "yes" | "no" | null {
-  const normalized = text
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .trim();
+const CONSENT_YES = new Set(["si", "sii", "sip", "confirmo", "dale", "ok", "okey", "okay", "bueno", "claro", "perfecto", "listo", "autorizo", "afirmativo", "correcto", "obvio"]);
+const CONSENT_NO = new Set(["no", "nop", "cancelar", "cancela", "cancelo", "negativo"]);
+const CONSENT_YES_PHRASES = ["de acuerdo", "por supuesto", "esta bien"];
+const CONSENT_NO_PHRASES = ["prefiero no", "mejor no"];
+const CONSENT_MAX_WORDS = 4;
 
-  if (/^(si|confirmo|dale|ok|okey|de acuerdo|autorizo)\b/.test(normalized)) return "yes";
-  if (/^(no|cancelar|cancela|no gracias|prefiero no)\b/.test(normalized)) return "no";
+/**
+ * Solo cuenta como respuesta un mensaje corto que arranca con un SI/NO claro.
+ * "No sé cuánto sale" o "si me pasás el precio antes" son consultas, no
+ * respuestas al pedido de confirmación.
+ */
+export function parseLeadConsent(text: string): "yes" | "no" | null {
+  const words = text
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, " ")
+    .split(/\s+/)
+    .filter(Boolean);
+  if (words.length === 0 || words.length > CONSENT_MAX_WORDS) return null;
+
+  const phrase = words.join(" ");
+  if (CONSENT_NO_PHRASES.some((item) => phrase.startsWith(item))) return "no";
+  if (CONSENT_YES_PHRASES.some((item) => phrase.startsWith(item))) return "yes";
+  if (CONSENT_YES.has(words[0])) return "yes";
+  if (CONSENT_NO.has(words[0])) return "no";
   return null;
 }
 

@@ -383,7 +383,7 @@ test("handleIncomingMessage creates lead after explicit WhatsApp confirmation", 
   }
 });
 
-test("handleIncomingMessage skips processing if conversation status is escalated", async () => {
+test("conversación derivada: la IA no interviene, pero el cliente recibe un acuse", async () => {
   prismaMock.reset();
 
   const oldGatewayKey = process.env.AI_GATEWAY_API_KEY;
@@ -425,10 +425,13 @@ test("handleIncomingMessage skips processing if conversation status is escalated
 
     await handleIncomingMessage(incomingParsed);
 
-    // 2. Outbound message should NOT be created
-    // Total messages should be 1 (the inbound message we just registered)
-    assert.equal(prismaMock.messages.length, 1);
+    // 2. Se guarda el entrante y un único acuse de recibo (nadie le escribió en 24 hs)
+    assert.equal(prismaMock.messages.length, 2);
     const inboundMsg = prismaMock.messages[0];
+    const ack = prismaMock.messages[1];
+    assert.equal(ack.direction, "outbound");
+    assert.ok(ack.body.includes("ya está con el equipo comercial"));
+    assert.equal(prismaMock.conversations[0].status, "escalated");
     assert.equal(inboundMsg.direction, "inbound");
     assert.equal(inboundMsg.body, "Hola, ¿hay alguien ahí?");
 
@@ -443,7 +446,8 @@ test("handleIncomingMessage skips processing if conversation status is escalated
       const b = JSON.parse(c.options.body);
       return b.text !== undefined;
     });
-    assert.equal(outboundSends.length, 0);
+    assert.equal(outboundSends.length, 1, "solo el acuse, sin respuesta de la IA");
+    assert.ok(!fetchCalls.some((c) => c.url.includes("api.anthropic.com")), "no llama a la IA");
 
   } finally {
     global.fetch = originalFetch;
@@ -514,5 +518,220 @@ test("cuando la IA falla, deriva a humano sin fabricar un lead ni pedir confirma
     process.env.AI_GATEWAY_API_KEY = oldGatewayKey;
     process.env.WHATSAPP_API_TOKEN = oldWaToken;
     process.env.WHATSAPP_PHONE_NUMBER_ID = oldWaPhoneId;
+  }
+});
+
+// ── Helpers para los casos de derivación y confirmación ──────────
+
+const HOUR = 60 * 60 * 1000;
+
+function mockFetch(aiReply: Record<string, unknown>) {
+  const calls: Array<{ url: string; body: any }> = [];
+  const original = global.fetch;
+  process.env.ANTHROPIC_API_KEY = "mock-key";
+  process.env.WHATSAPP_API_TOKEN = "mock-wa-token";
+  process.env.WHATSAPP_PHONE_NUMBER_ID = "123456789";
+  global.fetch = (async (url: string, options: any) => {
+    calls.push({ url, body: options?.body ? JSON.parse(options.body) : null });
+    if (url.includes("graph.facebook.com")) {
+      return new Response(JSON.stringify({ messaging_product: "whatsapp", messages: [{ id: "wamid.x" }] }), { status: 200 });
+    }
+    return new Response(
+      JSON.stringify({
+        content: [{ type: "text", text: JSON.stringify(aiReply) }],
+        id: "msg_test",
+        type: "message",
+        role: "assistant",
+        model: "claude-haiku-4-5-20251001",
+        stop_reason: "end_turn",
+        stop_sequence: null,
+        usage: { input_tokens: 10, output_tokens: 10 },
+      }),
+      { status: 200, headers: { "Content-Type": "application/json" } },
+    );
+  }) as any;
+  return {
+    sentTexts: () =>
+      calls.filter((c) => c.url.includes("graph.facebook.com") && c.body?.text).map((c) => c.body.text.body as string),
+    aiCalls: () => calls.filter((c) => c.url.includes("api.anthropic.com")).length,
+    restore: () => {
+      global.fetch = original;
+    },
+  };
+}
+
+function seedConversation(
+  status: string,
+  messages: Array<{ direction: string; ageMs: number; metadata?: unknown }>,
+  extra: Record<string, unknown> = {},
+) {
+  prismaMock.reset();
+  prismaMock.conversations.push({
+    id: "conv_x",
+    waId: "5493410000000",
+    profileName: "Cliente Test",
+    status,
+    category: "cotizacion",
+    leadCreated: false,
+    ...extra,
+  });
+  messages.forEach((m, i) =>
+    prismaMock.messages.push({
+      id: `seed_${i}`,
+      conversationId: "conv_x",
+      waMessageId: `seed_${i}`,
+      direction: m.direction,
+      type: "text",
+      body: "mensaje previo",
+      metadata: m.metadata,
+      createdAt: new Date(Date.now() - m.ageMs),
+    }),
+  );
+}
+
+function inbound(body: string) {
+  return {
+    senderPhone: "5493410000000",
+    senderName: "Cliente Test",
+    messageId: `wamid.${Math.random()}`,
+    messageType: "text" as const,
+    body,
+    timestamp: Date.now(),
+  };
+}
+
+const AI_ASKS_DATA = { reply: "¡Hola! Contame qué necesitás cotizar.", category: "cotizacion", shouldEscalate: false };
+
+test("conversación derivada: si alguien respondió hace poco, el bot no acusa recibo", async () => {
+  seedConversation("escalated", [{ direction: "outbound", ageMs: 2 * HOUR }], { leadCreated: true });
+  const net = mockFetch(AI_ASKS_DATA);
+  try {
+    await handleIncomingMessage(inbound("Les paso un dato más: son 12 equipos"));
+    assert.deepEqual(net.sentTexts(), []);
+    assert.equal(net.aiCalls(), 0);
+  } finally {
+    net.restore();
+  }
+});
+
+test("conversación derivada: un solo acuse aunque el cliente mande varios mensajes", async () => {
+  seedConversation("escalated", [{ direction: "outbound", ageMs: 30 * HOUR }], { leadCreated: true });
+  const net = mockFetch(AI_ASKS_DATA);
+  try {
+    await handleIncomingMessage(inbound("Hola, ¿novedades?"));
+    await handleIncomingMessage(inbound("¿Me pueden pasar precio?"));
+    assert.equal(net.sentTexts().length, 1);
+    assert.equal(net.aiCalls(), 0);
+  } finally {
+    net.restore();
+  }
+});
+
+test("conversación derivada sin actividad por más de 7 días: el bot vuelve a atender", async () => {
+  seedConversation("escalated", [{ direction: "outbound", ageMs: 9 * 24 * HOUR }], { leadCreated: true });
+  const net = mockFetch(AI_ASKS_DATA);
+  try {
+    await handleIncomingMessage(inbound("Hola, necesito cotizar otra cosa"));
+    assert.equal(net.aiCalls(), 1);
+    assert.deepEqual(net.sentTexts(), [AI_ASKS_DATA.reply]);
+    assert.equal(prismaMock.conversations[0].status, "active");
+    assert.equal(prismaMock.conversations[0].leadCreated, false, "la consulta nueva puede generar su propio lead");
+  } finally {
+    net.restore();
+  }
+});
+
+const PENDING_PROMPT = {
+  direction: "outbound",
+  metadata: {
+    pendingLead: {
+      empresa: "Acme",
+      nombre: "Cliente Test",
+      email: "x@whatsapp.placeholder",
+      tipoConsulta: "cotizacion",
+      mensaje: "m",
+      agendarReunion: false,
+      origen: "whatsapp",
+    },
+  },
+};
+
+test("confirmación pendiente: una consulta que no es SI/NO sigue con la IA en vez de insistir", async () => {
+  seedConversation("pending_lead_confirmation", [{ ...PENDING_PROMPT, ageMs: 5 * 60 * 1000 }]);
+  const net = mockFetch(AI_ASKS_DATA);
+  try {
+    await handleIncomingMessage(inbound("No sé todavía cuántas notebooks, ¿me orientás con los modelos?"));
+    assert.equal(net.aiCalls(), 1);
+    assert.deepEqual(net.sentTexts(), [AI_ASKS_DATA.reply]);
+    assert.equal(prismaMock.conversations[0].status, "active");
+  } finally {
+    net.restore();
+  }
+});
+
+test("confirmación pendiente vencida (más de 24 hs): un SI suelto ya no crea el lead viejo", async () => {
+  seedConversation("pending_lead_confirmation", [{ ...PENDING_PROMPT, ageMs: 30 * HOUR }]);
+  const net = mockFetch(AI_ASKS_DATA);
+  try {
+    await handleIncomingMessage(inbound("Si"));
+    assert.equal(net.aiCalls(), 1);
+    assert.equal(prismaMock.conversations[0].leadCreated, false);
+    assert.equal(prismaMock.conversations[0].status, "active");
+  } finally {
+    net.restore();
+  }
+});
+
+test("confirmación pendiente: NO cancela sin llamar a la IA", async () => {
+  seedConversation("pending_lead_confirmation", [{ ...PENDING_PROMPT, ageMs: 60 * 1000 }]);
+  const net = mockFetch(AI_ASKS_DATA);
+  try {
+    await handleIncomingMessage(inbound("No, gracias"));
+    assert.equal(net.aiCalls(), 0);
+    assert.equal(net.sentTexts().length, 1);
+    assert.ok(net.sentTexts()[0].includes("no envío tus datos"));
+    assert.equal(prismaMock.conversations[0].status, "active");
+  } finally {
+    net.restore();
+  }
+});
+
+test("parseLeadConsent solo acepta respuestas cortas y claras", async () => {
+  const { parseLeadConsent } = await import("../lib/whatsapp/router.ts");
+  for (const yes of ["SI", "Sí, confirmo", "dale", "ok gracias", "De acuerdo", "bueno"]) {
+    assert.equal(parseLeadConsent(yes), "yes", yes);
+  }
+  for (const no of ["no", "No, gracias", "prefiero no", "cancelar"]) {
+    assert.equal(parseLeadConsent(no), "no", no);
+  }
+  for (const other of ["No sé cuánto sale cada equipo", "si me pasás el precio antes mejor", "¿tienen Lenovo?", "", "👍"]) {
+    assert.equal(parseLeadConsent(other), null, other);
+  }
+});
+
+test("la empresa de relleno que devuelve la IA no llega al lead", async () => {
+  const { isPlaceholderValue } = await import("../lib/whatsapp/ai-agent.ts");
+  for (const junk of ["No especificada", "<no informado>", "<no proporcionado>", "N/A", "Sin especificar", "no se menciona", "-", "", undefined]) {
+    assert.equal(isPlaceholderValue(junk), true, String(junk));
+  }
+  for (const real of ["Transportadora del Interior S.A.", "Sin Fronteras SRL", "Notebooks Rosario", "EIC"]) {
+    assert.equal(isPlaceholderValue(real), false, real);
+  }
+
+  seedConversation("active", []);
+  const net = mockFetch({
+    reply: "Tomé nota, te contacta un especialista.",
+    category: "cotizacion",
+    shouldEscalate: true,
+    leadData: { empresa: "No especificada", necesidad: "6 PCs HP" },
+  });
+  try {
+    await handleIncomingMessage(inbound("Necesito 6 PCs HP"));
+    const pending = prismaMock.messages.find((m) => m.metadata?.pendingLead)?.metadata.pendingLead;
+    assert.ok(pending, "pide confirmación con el lead armado");
+    assert.equal(pending.empresa, "Sin especificar", "el CRM guarda este valor canónico como empresa vacía");
+    assert.equal(pending.necesidad, "6 PCs HP");
+  } finally {
+    net.restore();
   }
 });
