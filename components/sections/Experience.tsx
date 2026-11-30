@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { getDynamicSuccessCases } from "../../lib/db-content";
+import { casePath, getDynamicSuccessCases } from "../../lib/db-content";
 
 export async function Experience() {
   const cases = await getDynamicSuccessCases();
@@ -21,7 +21,7 @@ export async function Experience() {
 
         <div className="mt-10 grid gap-5 md:grid-cols-2">
           {cases.map((item) => (
-            <Link key={item.id} href={`/casos/${item.id}`} className="group overflow-hidden rounded-3xl border border-white/5 bg-[#082214] transition-all duration-300 hover:border-accent/40 hover:bg-[#0c2e1d]">
+            <Link key={item.id} href={casePath(item)} className="group overflow-hidden rounded-3xl border border-white/5 bg-[#082214] transition-all duration-300 hover:border-accent/40 hover:bg-[#0c2e1d]">
               <div className="relative aspect-[16/8] overflow-hidden bg-[#030c07]">
                 <Image src={item.coverImage} alt={item.title} fill sizes="(max-width: 768px) 100vw, 50vw" className="object-cover opacity-85 transition-transform duration-500 group-hover:scale-[1.025]" />
               </div>

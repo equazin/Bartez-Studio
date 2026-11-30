@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { ArrowLeft, ArrowRight, MessageCircle } from "lucide-react";
 import { company } from "@/constants";
-import { getDynamicSuccessCaseById } from "@/lib/db-content";
+import { casePath, getDynamicSuccessCaseByParam } from "@/lib/db-content";
 import {
   InternalCta,
   InternalHero,
@@ -17,21 +17,21 @@ import { whatsappLinks } from "@/lib/whatsapp";
 export const revalidate = 3600;
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
-  const id = Number((await params).id);
-  const item = Number.isInteger(id) ? await getDynamicSuccessCaseById(id) : null;
+  const item = await getDynamicSuccessCaseByParam((await params).id);
   if (!item) return {};
-  return pageMetadata(`/casos/${item.id}`, {
-    title: item.title,
+  return pageMetadata(casePath(item), {
+    title: item.metaTitle ?? item.title,
     description: item.description,
     openGraph: { images: item.coverImage ? [item.coverImage] : undefined },
   });
 }
 
 export default async function CasePage({ params }: { params: Promise<{ id: string }> }) {
-  const id = Number((await params).id);
-  if (!Number.isInteger(id) || id <= 0) notFound();
-  const item = await getDynamicSuccessCaseById(id);
+  const { id: param } = await params;
+  const item = await getDynamicSuccessCaseByParam(param);
   if (!item) notFound();
+  // Las URLs viejas (/casos/9001) redirigen a la legible.
+  if (item.slug && param !== item.slug) permanentRedirect(casePath(item));
 
   const paragraphs = item.content.split(/\n{2,}/).map((paragraph) => paragraph.trim()).filter(Boolean);
 

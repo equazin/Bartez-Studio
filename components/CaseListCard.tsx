@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import type { DynamicSuccessCase } from "@/lib/db-content";
+import { casePath, type DynamicSuccessCase } from "@/lib/db-content";
 import { resolveClientLogo, wordmarkInitials } from "@/lib/client-logo";
 
 // Card de listado para /casos — "métrica protagonista": el resultado
@@ -13,7 +13,7 @@ export function CaseListCard({ item }: { item: DynamicSuccessCase }) {
 
   return (
     <Link
-      href={`/casos/${item.id}`}
+      href={casePath(item)}
       className="group flex flex-col rounded-lg border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-blue-200"
     >
       <div className="flex items-center gap-3">

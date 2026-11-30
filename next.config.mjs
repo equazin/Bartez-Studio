@@ -20,6 +20,11 @@ const nextConfig = {
         destination: "/recursos",
         permanent: true,
       },
+      {
+        source: "/recursos/setup-gamer-profesional-guia",
+        destination: "/recursos",
+        permanent: true,
+      },
     ];
   },
   async headers() {

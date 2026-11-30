@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { company, verticals, legalPages } from "../constants";
-import { getDynamicArticles, getDynamicSuccessCases } from "../lib/db-content";
+import { casePath, getDynamicArticles, getDynamicSuccessCases } from "../lib/db-content";
 import { downloadGuides } from "../lib/downloads";
 import { workstationsSoftware } from "../lib/workstations-software";
 
@@ -77,7 +77,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.6,
     })),
     ...cases.map((item) => ({
-      url: `${base}/casos/${item.id}`,
+      url: `${base}${casePath(item)}`,
       lastModified: now,
       changeFrequency: "monthly" as const,
       priority: 0.6,

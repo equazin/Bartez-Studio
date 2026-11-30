@@ -22,6 +22,8 @@ import type { DynamicSuccessCase } from "./db-content.ts";
 export const staticSuccessCases: DynamicSuccessCase[] = [
   {
     id: 9001,
+    slug: "la-reina-pcs-facturacion-sucursal-funes",
+    metaTitle: "Caso La Reina: PCs de caja para la sucursal Funes",
     clientName: "Supermercados La Reina",
     industry: "Retail — supermercados",
     relationship: "puntual",
@@ -42,6 +44,8 @@ export const staticSuccessCases: DynamicSuccessCase[] = [
   },
   {
     id: 9002,
+    slug: "cormetal-renovacion-workstations-autocad",
+    metaTitle: "Caso Cormetal: workstations renovadas cada 3 meses",
     clientName: "Cormetal",
     industry: "Industria — metalurgia",
     relationship: "recurrente",
@@ -63,6 +67,8 @@ export const staticSuccessCases: DynamicSuccessCase[] = [
   },
   {
     id: 9003,
+    slug: "federada-salud-switches-aruba",
+    metaTitle: "Caso Federada Salud: switches Aruba por sector",
     clientName: "Federada Salud",
     industry: "Salud — obra social",
     relationship: "recurrente",

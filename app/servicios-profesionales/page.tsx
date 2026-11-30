@@ -95,7 +95,7 @@ const phases: { icon: LucideIcon; title: string; description: string }[] = [
     icon: ClipboardList,
     title: "3. Orden y planificación",
     description:
-      "Con la orden en firme: registro de oportunidad con fabricantes cuando corresponde, orden de compra al proveedor, planificación de logística y agenda con instaladores.",
+      "Con la orden en firme: registro de oportunidad con fabricantes cuando corresponde, planificación de logística y agenda con instaladores.",
   },
   {
     icon: HardHat,

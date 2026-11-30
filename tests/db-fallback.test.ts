@@ -19,3 +19,19 @@ test("db content helpers fallback to static values when database is unconfigured
   assert.ok(article);
   assert.equal(article?.title, "Cómo elegir el servidor correcto para tu empresa");
 });
+
+test("los casos estáticos se resuelven por slug y por id, con URL legible", async () => {
+  const { casePath, getDynamicSuccessCaseByParam } = await import("../lib/db-content.ts");
+  const bySlug = await getDynamicSuccessCaseByParam("federada-salud-switches-aruba");
+  assert.equal(bySlug?.id, 9003);
+  const byId = await getDynamicSuccessCaseByParam("9003");
+  assert.equal(byId?.slug, "federada-salud-switches-aruba");
+  assert.equal(casePath(byId!), "/casos/federada-salud-switches-aruba");
+  assert.equal(casePath({ id: 12 }), "/casos/12");
+  assert.equal(await getDynamicSuccessCaseByParam("no-existe"), null);
+  assert.equal(await getDynamicSuccessCaseByParam("-3"), null);
+});
+
+test("el artículo gamer ya no está publicado", async () => {
+  assert.equal(await getDynamicArticleBySlug("setup-gamer-profesional-guia"), null);
+});

@@ -17,6 +17,10 @@ export type DynamicArticle = {
 };
 export type DynamicSuccessCase = {
   id: number;
+  // URL legible (/casos/<slug>) y título corto para buscadores. Solo en casos
+  // estáticos: el modelo Prisma SuccessCase todavía no los tiene.
+  slug?: string;
+  metaTitle?: string;
   title: string;
   clientName: string;
   logoUrl: string | null;
@@ -136,6 +140,19 @@ export async function getDynamicSuccessCases(): Promise<DynamicSuccessCase[]> {
     console.error("[content] No se pudieron cargar casos dinámicos.", error);
     return staticSuccessCases;
   }
+}
+
+export function casePath(item: Pick<DynamicSuccessCase, "id" | "slug">): string {
+  return `/casos/${item.slug ?? item.id}`;
+}
+
+/** Resuelve el segmento de /casos/[id]: un id numérico o el slug de un caso estático. */
+export async function getDynamicSuccessCaseByParam(param: string): Promise<DynamicSuccessCase | null> {
+  const bySlug = staticSuccessCases.find((item) => item.slug === param);
+  if (bySlug) return bySlug;
+  const id = Number(param);
+  if (!Number.isInteger(id) || id <= 0) return null;
+  return getDynamicSuccessCaseById(id);
 }
 
 export async function getDynamicSuccessCaseById(id: number) {
