@@ -38,7 +38,19 @@ type Conversation = {
   leadCreated: boolean;
   messages: Message[];
   updatedAt: string;
+  /** Desde cuándo el cliente espera a una persona (solo conversaciones derivadas). */
+  awaitingReplySince?: string | null;
 };
+
+const AWAITING_FILTER = "awaiting";
+
+function formatWait(since: string): string {
+  const minutes = Math.max(0, Math.round((Date.now() - new Date(since).getTime()) / 60000));
+  if (minutes < 60) return `${minutes} min`;
+  const hours = Math.round(minutes / 60);
+  if (hours < 48) return `${hours} h`;
+  return `${Math.round(hours / 24)} d`;
+}
 
 const statusLabels: Record<string, string> = {
   active: "Activo",
@@ -196,25 +208,38 @@ export default function AdminConversations() {
     active: conversations.filter((c) => c.status === "active").length,
     escalated: conversations.filter((c) => c.status === "escalated").length,
     resolved: conversations.filter((c) => c.status === "resolved").length,
+    awaiting: conversations.filter((c) => c.awaitingReplySince).length,
   };
 
   const getPendingStatus = (c: Conversation): "new_message" | "escalated_bot" | null => {
     if (c.status === "pending_lead_confirmation") return "escalated_bot";
     if (c.status !== "escalated") return null;
+    // El acuse automático del bot no cuenta como respuesta: mientras nadie
+    // del equipo conteste, la conversación sigue marcada como pendiente.
+    if (c.awaitingReplySince) return "new_message";
     const lastMsg = c.messages?.[0];
     if (!lastMsg) return "escalated_bot"; // Escalated but no messages
-    if (lastMsg.direction === "inbound") return "new_message";
     return lastMsg.waMessageId?.startsWith("bot_") ? "escalated_bot" : null;
   };
 
-  const filtered = conversations.filter((c) => {
-    const matchesStatus = statusFilter === "all" || c.status === statusFilter;
+  const filtered = conversations
+    .filter((c) => {
+    const matchesStatus =
+      statusFilter === "all" ||
+      (statusFilter === AWAITING_FILTER ? Boolean(c.awaitingReplySince) : c.status === statusFilter);
     const searchLower = search.toLowerCase();
     const matchesSearch =
       c.waId.includes(searchLower) ||
       (c.profileName || "").toLowerCase().includes(searchLower);
     return matchesStatus && matchesSearch;
-  });
+  })
+    // Primero quienes esperan respuesta, del que más espera al que menos.
+    .sort((a, b) => {
+      if (a.awaitingReplySince && b.awaitingReplySince) {
+        return new Date(a.awaitingReplySince).getTime() - new Date(b.awaitingReplySince).getTime();
+      }
+      return Number(Boolean(b.awaitingReplySince)) - Number(Boolean(a.awaitingReplySince));
+    });
 
   const formatDate = (dateStr: string) => {
     const d = new Date(dateStr);
@@ -259,7 +284,23 @@ export default function AdminConversations() {
 
       {/* Stats Bar */}
       {!loading && (
-        <div className="grid grid-cols-2 gap-4 mt-6 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-4 mt-6 sm:grid-cols-3 lg:grid-cols-5">
+          <button
+            type="button"
+            onClick={() => setStatusFilter(AWAITING_FILTER)}
+            className={`rounded-xl border p-4 text-left shadow-sm flex items-center gap-3 transition ${
+              stats.awaiting > 0 ? "border-rose-300 bg-rose-50 hover:bg-rose-100" : "border-slate-200 bg-white hover:bg-slate-50"
+            }`}
+          >
+            <span className={`grid size-10 place-items-center rounded-lg ${stats.awaiting > 0 ? "bg-rose-100 text-rose-700" : "bg-slate-100 text-slate-600"}`}>
+              <AlertCircle className="size-5" />
+            </span>
+            <div>
+              <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Sin responder</p>
+              <h4 className={`text-xl font-bold mt-0.5 ${stats.awaiting > 0 ? "text-rose-900" : "text-slate-900"}`}>{stats.awaiting}</h4>
+            </div>
+          </button>
+
           <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm flex items-center gap-3">
             <span className="grid size-10 place-items-center rounded-lg bg-slate-100 text-slate-600">
               <MessageSquare className="size-5" />
@@ -325,18 +366,22 @@ export default function AdminConversations() {
                 </div>
 
                 {/* Status Filter Tabs */}
-                <div className="flex gap-1 bg-slate-100 p-1 rounded-lg">
-                  {["all", "active", "pending_lead_confirmation", "escalated", "resolved"].map((st) => (
+                <div className="flex flex-wrap gap-1 bg-slate-100 p-1 rounded-lg">
+                  {["all", AWAITING_FILTER, "active", "pending_lead_confirmation", "escalated", "resolved"].map((st) => (
                     <button
                       key={st}
                       onClick={() => setStatusFilter(st)}
-                      className={`flex-1 py-1.5 text-[12px] font-bold rounded-md transition-colors ${
+                      className={`flex-1 whitespace-nowrap px-2 py-1.5 text-[12px] font-bold rounded-md transition-colors ${
                         statusFilter === st
                           ? "bg-white text-slate-900 shadow-sm"
                           : "text-slate-600 hover:text-slate-950"
                       }`}
                     >
-                      {st === "all" ? "Todos" : statusLabels[st] || st}
+                      {st === "all"
+                        ? "Todos"
+                        : st === AWAITING_FILTER
+                          ? `Sin responder (${stats.awaiting})`
+                          : statusLabels[st] || st}
                     </button>
                   ))}
                 </div>
@@ -390,7 +435,7 @@ export default function AdminConversations() {
                           </span>
                           {pendingStatus === "new_message" && (
                             <span className="inline-flex items-center gap-1 rounded border border-rose-200 bg-rose-50 text-rose-800 px-1.5 py-0.5 text-[10.5px] font-bold animate-pulse">
-                              Nuevo Mensaje
+                              Sin responder{c.awaitingReplySince ? ` · ${formatWait(c.awaitingReplySince)}` : ""}
                             </span>
                           )}
                           {pendingStatus === "escalated_bot" && (

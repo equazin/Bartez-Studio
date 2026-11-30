@@ -12,6 +12,7 @@ import { processLead } from "../integrations/index.ts";
 import type { Lead } from "../schema.ts";
 import { contact } from "../../constants/company.ts";
 import { notifyTeamOfEscalatedMessage } from "./team-notify.ts";
+import { ESCALATED_DORMANT_AFTER_MS } from "./conversation-list.ts";
 
 const PENDING_LEAD_STATUS = "pending_lead_confirmation";
 
@@ -20,8 +21,6 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const PENDING_CONFIRMATION_TTL_MS = DAY_MS;
 /** En una conversación derivada, el bot acusa recibo como mucho una vez por este lapso. */
 const ESCALATED_ACK_INTERVAL_MS = DAY_MS;
-/** Una conversación derivada sin movimiento por este lapso vuelve a manos del bot. */
-const ESCALATED_REACTIVATE_AFTER_MS = 7 * DAY_MS;
 /** Mensajes seguidos del cliente dentro de este lapso generan un solo aviso al equipo. */
 const TEAM_NOTIFY_BURST_GAP_MS = 30 * 60 * 1000;
 
@@ -73,6 +72,10 @@ export async function handleIncomingMessage(message: ParsedMessage): Promise<voi
   const inboundMsg = await createInboundMessage(db, conversation.id, message);
   if (!inboundMsg) return;
 
+  // El panel ordena y detecta novedades por la fecha de la conversación: sin
+  // esto, un mensaje en una conversación derivada no la subía ni refrescaba la lista.
+  await db.waConversation.update({ where: { id: conversation.id }, data: { updatedAt: new Date() } });
+
   const initialUserText = message.body || "";
 
   if (conversation.status === PENDING_LEAD_STATUS || conversation.status === "escalated") {
@@ -90,7 +93,7 @@ export async function handleIncomingMessage(message: ParsedMessage): Promise<voi
         data: { status: "active" },
       });
     } else {
-      const dormant = timeline.previousAt !== null && isOlderThan(timeline.previousAt, ESCALATED_REACTIVATE_AFTER_MS);
+      const dormant = timeline.previousAt !== null && isOlderThan(timeline.previousAt, ESCALATED_DORMANT_AFTER_MS);
       if (!dormant) {
         await handleEscalatedMessage(db, conversation, message, timeline);
         return;

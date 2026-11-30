@@ -1,5 +1,6 @@
 import { adminOk, adminServerError, authorizeAdminRequest } from "../../../../lib/admin-api.ts";
 import { getDb } from "../../../../lib/db.ts";
+import { listAdminConversations } from "../../../../lib/whatsapp/conversation-list.ts";
 
 export const runtime = "nodejs";
 
@@ -8,17 +9,7 @@ export async function GET(request: Request) {
   if (auth.response) return auth.response;
 
   try {
-    const db = getDb();
-    // Retrieve conversations with their last message
-    const conversations = await db.waConversation.findMany({
-      orderBy: { updatedAt: "desc" },
-      include: {
-        messages: {
-          orderBy: { createdAt: "desc" },
-          take: 1,
-        },
-      },
-    });
+    const conversations = await listAdminConversations(getDb());
 
     return adminOk({ conversations });
   } catch (error) {

@@ -1,11 +1,11 @@
 import { authorizeAdminRequest } from "../../../../../lib/admin-api.ts";
 import { getDb } from "../../../../../lib/db.ts";
 import { logger } from "../../../../../lib/logger.ts";
+import { listAdminConversations } from "../../../../../lib/whatsapp/conversation-list.ts";
 
 export const runtime = "nodejs";
 
 const POLL_INTERVAL_MS = 5_000;
-const CONVERSATION_LIMIT = 100;
 
 export async function GET(request: Request) {
   const auth = await authorizeAdminRequest(request);
@@ -42,35 +42,7 @@ export async function GET(request: Request) {
           }
 
           lastUpdatedAt = maxUpdatedAt;
-          const conversations = await db.waConversation.findMany({
-            orderBy: { updatedAt: "desc" },
-            take: CONVERSATION_LIMIT,
-            select: {
-              id: true,
-              waId: true,
-              profileName: true,
-              category: true,
-              status: true,
-              leadCreated: true,
-              updatedAt: true,
-              // La lista solo muestra un preview del último mensaje. El detalle
-              // completo lo pide aparte /api/admin/conversations/[id], así que
-              // omitimos metadata, que es el campo más pesado.
-              messages: {
-                orderBy: { createdAt: "desc" },
-                take: 1,
-                select: {
-                  id: true,
-                  waMessageId: true,
-                  direction: true,
-                  type: true,
-                  body: true,
-                  category: true,
-                  createdAt: true,
-                },
-              },
-            },
-          });
+          const conversations = await listAdminConversations(db);
           send("conversations", { conversations });
         } catch (error) {
           logger.error("admin.conversations.stream.tick", error);

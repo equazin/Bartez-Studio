@@ -735,3 +735,15 @@ test("la empresa de relleno que devuelve la IA no llega al lead", async () => {
     net.restore();
   }
 });
+
+test("un mensaje entrante actualiza la fecha de la conversación para que el panel la suba", async () => {
+  seedConversation("escalated", [{ direction: "outbound", ageMs: 2 * HOUR }], { leadCreated: true, updatedAt: new Date(Date.now() - 5 * HOUR) });
+  const net = mockFetch(AI_ASKS_DATA);
+  try {
+    const before = Date.now();
+    await handleIncomingMessage(inbound("Hola, sigo esperando"));
+    assert.ok(prismaMock.conversations[0].updatedAt.getTime() >= before);
+  } finally {
+    net.restore();
+  }
+});
