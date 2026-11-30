@@ -66,6 +66,15 @@ body {
   to { opacity: 1; transform: translateX(0); }
 }
 
+/* iOS Safari hace zoom al enfocar un campo con texto menor a 16px. */
+@media (max-width: 639px) {
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
 @layer utilities {
   .slide-in-from-right {
     animation: slide-in-right 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);

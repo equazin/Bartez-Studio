@@ -159,17 +159,17 @@ export default function Configurador() {
       <Navbar />
       <main id="main-content" className="min-h-screen bg-white">
         {/* Hero */}
-        <section className="relative overflow-hidden bg-[#070a16] pb-16 pt-24 text-white md:pb-20 md:pt-28">
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_50%_at_50%_-10%,rgba(0,70,234,0.25),transparent)]" />
+        <section className="relative overflow-hidden border-b border-slate-200 bg-[#f7f9fc] pb-16 pt-14 text-ink md:pb-20 md:pt-20">
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_50%_at_50%_-10%,rgba(0,70,234,0.10),transparent)]" />
           <div className="relative mx-auto max-w-[900px] px-6 text-center">
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3.5 py-1.5 text-[12px] font-semibold text-blue-200">
-              <span className="size-1.5 rounded-full bg-[#0ea5ff]" />
+            <span className="inline-flex items-center gap-2 rounded-full border border-blue-100 bg-white px-3.5 py-1.5 text-[12px] font-semibold text-brand">
+              <span className="size-1.5 rounded-full bg-brand" />
               Herramienta interactiva
             </span>
             <h1 className="mt-5 font-display text-[clamp(30px,5vw,52px)] font-semibold leading-[1.05] tracking-[-0.035em]">
               Configurador de Soluciones IT
             </h1>
-            <p className="mx-auto mt-4 max-w-[52ch] text-[16px] leading-relaxed text-slate-300">
+            <p className="mx-auto mt-4 max-w-[52ch] text-[16px] leading-relaxed text-slate-600">
               Definí el perfil de uso, ajustá la escala y obtené una
               recomendación técnica para llevar directo a cotización.
             </p>
@@ -520,7 +520,7 @@ export default function Configurador() {
                               intensity,
                             })
                           }
-                          className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[linear-gradient(90deg,#ff7a18,#ff8f1f,#ffb000)] px-5 py-3.5 text-[14px] font-bold text-white shadow-[0_18px_32px_-18px_rgba(255,122,24,0.85)] transition hover:-translate-y-0.5"
+                          className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-white shadow-[0_18px_32px_-18px_rgba(0,0,0,0.55)] hover:bg-blue-50 px-5 py-3.5 text-[14px] font-bold text-brand transition hover:-translate-y-0.5"
                         >
                           <MessageCircle size={17} /> Cotizar por WhatsApp
                         </a>

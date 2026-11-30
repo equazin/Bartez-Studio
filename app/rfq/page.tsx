@@ -220,28 +220,28 @@ export default function Rfq() {
       <Navbar />
       <main id="main-content" className="min-h-screen bg-white">
         {/* Hero */}
-        <section className="relative overflow-hidden bg-navy pb-16 pt-24 text-white md:pb-20 md:pt-28">
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_50%_at_50%_-10%,rgba(0,70,234,0.25),transparent)]" />
+        <section className="relative overflow-hidden border-b border-slate-200 bg-[#f7f9fc] pb-16 pt-14 text-ink md:pb-20 md:pt-20">
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_50%_at_50%_-10%,rgba(0,70,234,0.10),transparent)]" />
           <div className="relative mx-auto max-w-[1200px] px-6">
             <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.1fr]">
               <div>
-                <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3.5 py-1.5 text-[12px] font-semibold text-blue-200">
-                  <span className="size-1.5 rounded-full bg-[#ff8f1f]" />
+                <span className="inline-flex items-center gap-2 rounded-full border border-blue-100 bg-white px-3.5 py-1.5 text-[12px] font-semibold text-brand">
+                  <span className="size-1.5 rounded-full bg-brand" />
                   Compras corporativas & Canal
                 </span>
                 <h1 className="mt-5 font-display text-[clamp(30px,4.5vw,48px)] font-semibold leading-[1.05] tracking-[-0.035em]">
                   Cotización Masiva
-                  <span className="text-sky"> (RFQ)</span>
+                  <span className="text-brand"> (RFQ)</span>
                 </h1>
-                <p className="mt-4 max-w-[48ch] text-[16px] leading-relaxed text-slate-300">
+                <p className="mt-4 max-w-[48ch] text-[16px] leading-relaxed text-slate-600">
                   Para empresas y organismos que requieren cotizar volumen de
                   notebooks, servidores, soluciones de red o flotas completas.
                 </p>
                 {banner ? (
-                  <div className="mt-6 rounded-xl border border-white/15 bg-white/[0.05] p-4">
-                    <banner.icon size={18} className="text-sky" strokeWidth={1.8} />
-                    <p className="mt-2 text-[13.5px] font-bold text-white">{banner.title}</p>
-                    <p className="mt-1 text-[12.5px] leading-relaxed text-slate-300">{banner.description}</p>
+                  <div className="mt-6 rounded-xl border border-blue-100 bg-white p-4">
+                    <banner.icon size={18} className="text-brand" strokeWidth={1.8} />
+                    <p className="mt-2 text-[13.5px] font-bold text-ink">{banner.title}</p>
+                    <p className="mt-1 text-[12.5px] leading-relaxed text-slate-600">{banner.description}</p>
                   </div>
                 ) : null}
               </div>
@@ -252,17 +252,17 @@ export default function Rfq() {
                   return (
                     <div
                       key={h.title}
-                      className="rounded-xl border border-white/8 bg-white/[0.04] p-4"
+                      className="rounded-xl border border-slate-200 bg-white p-4"
                     >
                       <Icon
                         size={20}
-                        className="text-sky"
+                        className="text-brand"
                         strokeWidth={1.8}
                       />
-                      <h3 className="mt-3 text-[13px] font-bold text-white">
+                      <h3 className="mt-3 text-[13px] font-bold text-ink">
                         {h.title}
                       </h3>
-                      <p className="mt-1 text-[12px] leading-relaxed text-slate-400">
+                      <p className="mt-1 text-[12px] leading-relaxed text-slate-600">
                         {h.text}
                       </p>
                     </div>
@@ -319,6 +319,7 @@ export default function Rfq() {
                       </span>
                       <input
                         required
+                        autoComplete="name"
                         value={form.nombre}
                         onChange={(e) => update("nombre", e.target.value)}
                         className={inputClass}
@@ -332,6 +333,7 @@ export default function Rfq() {
                       <input
                         required
                         type="email"
+                        autoComplete="email"
                         value={form.email}
                         onChange={(e) => update("email", e.target.value)}
                         className={inputClass}
@@ -344,6 +346,7 @@ export default function Rfq() {
                       </span>
                       <input
                         required
+                        autoComplete="organization"
                         value={form.empresa}
                         onChange={(e) => update("empresa", e.target.value)}
                         className={inputClass}
@@ -355,6 +358,8 @@ export default function Rfq() {
                         Teléfono directo
                       </span>
                       <input
+                        type="tel"
+                        autoComplete="tel"
                         value={form.telefono}
                         onChange={(e) => update("telefono", e.target.value)}
                         className={inputClass}

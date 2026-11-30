@@ -205,13 +205,17 @@ export function InternalHero({
   );
 }
 
-function InternalActionLink({ action }: { action: InternalAction }) {
+function InternalActionLink({ action, onDark = false }: { action: InternalAction; onDark?: boolean }) {
   const Icon = action.icon ?? (action.variant === "secondary" ? ArrowRight : MessageCircle);
   const className = cn(
     "inline-flex min-h-12 items-center justify-center gap-2 rounded-lg px-5 py-3 text-[14px] font-bold transition",
     action.variant === "secondary"
-      ? "border border-blue-200 bg-white text-brand shadow-sm hover:border-brand hover:bg-blue-50"
-      : "bg-[linear-gradient(90deg,#ff7a18,#ff8f1f,#ffb000)] text-white shadow-[0_18px_32px_-18px_rgba(255,122,24,0.85)] hover:-translate-y-0.5"
+      ? onDark
+        ? "border border-white/30 text-white hover:border-white hover:bg-white/10"
+        : "border border-blue-200 bg-white text-brand shadow-sm hover:border-brand hover:bg-blue-50"
+      : onDark
+        ? "bg-white text-brand shadow-[0_18px_32px_-18px_rgba(0,0,0,0.55)] hover:-translate-y-0.5 hover:bg-blue-50"
+        : "bg-brand text-white shadow-[0_18px_32px_-18px_rgba(0,70,234,0.7)] hover:-translate-y-0.5 hover:bg-brand-bright"
   );
 
   if (action.external) {
@@ -407,7 +411,7 @@ export function InternalCta({
         <p className={cn("mt-4 max-w-[58ch] text-[15.5px] leading-relaxed", tone === "dark" ? "text-slate-300" : "text-slate-600")}>{intro}</p>
         <div className="mt-8 flex flex-col gap-3 sm:flex-row">
           {actions.map((action) => (
-            <InternalActionLink key={`${action.label}-${action.href}`} action={action} />
+            <InternalActionLink key={`${action.label}-${action.href}`} action={action} onDark={tone === "dark"} />
           ))}
         </div>
       </div>

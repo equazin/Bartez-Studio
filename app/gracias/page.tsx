@@ -29,7 +29,7 @@ export default function Gracias() {
           <Link href="/" className="inline-flex items-center gap-2 rounded-full border border-white/30 px-6 py-3.5 text-[15px] font-semibold transition-colors hover:border-[#0ea5ff] hover:text-[#0ea5ff]">
             <ArrowLeft size={18} /> Volver al inicio
           </Link>
-          <a href={wa} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full bg-[linear-gradient(90deg,#ff7a18,#ff8f1f,#ffb000)] px-6 py-3.5 text-[15px] font-semibold text-white transition-transform hover:scale-105">
+          <a href={wa} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full bg-white shadow-[0_18px_32px_-18px_rgba(0,0,0,0.55)] hover:bg-blue-50 px-6 py-3.5 text-[15px] font-semibold text-brand transition-transform hover:scale-105">
             <MessageCircle size={18} /> Escribir por WhatsApp
           </a>
         </div>

@@ -72,7 +72,7 @@ const audienceCards = [
 // solo las primeras 4 — el resto se ve en /casos.
 const homeCapabilities = capabilities.slice(0, 4);
 
-function SunsetButton({
+function BandButton({
   href,
   children,
   className = "",
@@ -86,7 +86,7 @@ function SunsetButton({
       href={href}
       target={href.startsWith("https://wa.me/") ? "_blank" : undefined}
       rel={href.startsWith("https://wa.me/") ? "noopener noreferrer" : undefined}
-      className={`inline-flex max-w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#ff7a18] via-[#ff8f1f] to-[#ffb000] px-6 py-3.5 text-center text-[14px] font-black text-white shadow-[0_18px_38px_-18px_rgba(255,122,24,0.9)] transition hover:translate-y-[-1px] hover:shadow-[0_22px_44px_-16px_rgba(255,122,24,0.95)] ${className}`}
+      className={`inline-flex max-w-full items-center justify-center gap-2 rounded-xl bg-white shadow-[0_18px_32px_-18px_rgba(0,0,0,0.55)] hover:bg-blue-50 px-6 py-3.5 text-center text-[14px] font-black text-brand transition hover:-translate-y-0.5 ${className}`}
     >
       {children}
     </a>
@@ -205,9 +205,9 @@ export function HomeBlueWholesale() {
         <section className="border-b border-slate-300 bg-white py-8">
           <div className="mx-auto flex max-w-[1320px] flex-col items-center gap-6 px-6 lg:flex-row lg:gap-10 lg:px-10">
             <span className="flex-none text-[11px] font-bold uppercase tracking-[0.14em] text-slate-500">Marcas</span>
-            <div className="flex flex-1 flex-wrap items-center justify-center gap-x-14 gap-y-6">
+            <div className="grid w-full flex-1 grid-cols-4 items-center justify-items-center gap-x-4 gap-y-6 lg:grid-cols-8 lg:gap-x-6">
               {partners.brands.slice(0, 8).map((brand) => (
-                <div key={brand.name} className="relative h-8 w-[104px]">
+                <div key={brand.name} className="relative h-7 w-full max-w-[104px] lg:h-8">
                   <Image src={brand.logo} alt={brand.name} fill sizes="104px" className="object-contain opacity-75" />
                 </div>
               ))}
@@ -229,7 +229,7 @@ export function HomeBlueWholesale() {
                     <card.icon size={27} strokeWidth={1.7} />
                   </span>
                   <h3 className="mt-5 font-display text-[22px] font-semibold tracking-[-0.035em] text-ink">{card.title}</h3>
-                  <p className="mt-2 min-h-[44px] text-[13.5px] leading-relaxed text-slate-600">{card.text}</p>
+                  <p className="mt-2 text-[13.5px] leading-relaxed text-slate-600 sm:min-h-[44px]">{card.text}</p>
                   <ul className="mt-5 grid gap-2.5">
                     {card.bullets.map((bullet) => (
                       <li key={bullet} className="flex gap-2 text-[13px] font-semibold text-slate-700">
@@ -241,7 +241,7 @@ export function HomeBlueWholesale() {
                     {card.cta} <ArrowRight size={16} />
                   </Link>
                 </div>
-                <div className="relative aspect-[16/8] bg-slate-100">
+                <div className="relative hidden aspect-[16/8] bg-slate-100 sm:block">
                   <Image src={card.image} alt="" fill sizes="(max-width: 1024px) 50vw, 33vw" className="object-cover transition duration-500 group-hover:scale-[1.035]" />
                   <div className="absolute inset-0 bg-gradient-to-t from-ink/18 to-transparent" />
                 </div>
@@ -263,12 +263,12 @@ export function HomeBlueWholesale() {
                 Ver todos los casos <ArrowRight size={15} />
               </Link>
             </div>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="no-scrollbar -mx-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4">
               {homeCapabilities.map((item) => (
                 <Link
                   key={item.title}
                   href={item.href}
-                  className="group flex flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-soft transition hover:-translate-y-1 hover:border-blue-200 hover:shadow-card"
+                  className="group flex w-[78%] flex-none snap-start flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-soft transition hover:-translate-y-1 hover:border-blue-200 hover:shadow-card sm:w-auto"
                 >
                   <span className="grid size-11 place-items-center rounded-xl bg-blue-50 text-brand">
                     <item.icon size={22} strokeWidth={1.8} />
@@ -367,9 +367,9 @@ export function HomeBlueWholesale() {
                 </div>
 
                 <div className="text-center">
-                  <SunsetButton href={buildWhatsAppUrl("quote", ["Origen: CTA final home rediseñada"])} className="min-w-[290px]">
+                  <BandButton href={buildWhatsAppUrl("quote", ["Origen: CTA final home rediseñada"])} className="min-w-[290px]">
                     <MessageCircle size={19} /> Cotizar por WhatsApp
-                  </SunsetButton>
+                  </BandButton>
                   <p className="mt-3 text-[12px] font-semibold text-blue-100">Respuesta de nuestro equipo comercial en 24 hs hábiles</p>
                 </div>
               </div>

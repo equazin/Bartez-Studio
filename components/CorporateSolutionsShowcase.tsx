@@ -253,7 +253,7 @@ export function CorporateSolutionsShowcase() {
 
         <div className="mt-9 grid min-w-0 gap-5 lg:grid-cols-[300px_1fr]">
           {/* Sidebar */}
-          <div className="min-w-0 rounded-3xl border border-blue-100 bg-white p-3 shadow-[0_24px_60px_-42px_rgba(15,23,42,0.55)]">
+          <div className="no-scrollbar flex min-w-0 snap-x gap-2 overflow-x-auto rounded-3xl border border-blue-100 bg-white p-2 shadow-[0_24px_60px_-42px_rgba(15,23,42,0.55)] lg:block lg:overflow-visible lg:p-3">
             {corporateSolutions.map((item) => {
               const isActive = item.id === selected.id;
               return (
@@ -262,7 +262,7 @@ export function CorporateSolutionsShowcase() {
                   type="button"
                   aria-pressed={isActive}
                   onClick={() => setSelectedId(item.id)}
-                  className={`group flex w-full min-w-0 items-center gap-3 rounded-2xl px-3.5 py-3.5 text-left text-[12.5px] font-black transition sm:px-4 sm:py-4 sm:text-[13.5px] ${
+                  className={`group flex min-w-0 flex-none snap-start items-center gap-2.5 whitespace-nowrap rounded-2xl px-3.5 py-3 text-left text-[12.5px] font-black transition sm:text-[13.5px] lg:w-full lg:gap-3 lg:whitespace-normal lg:px-4 lg:py-4 ${
                     isActive
                       ? "bg-gradient-to-r from-[#0046EA] via-[#006dff] to-[#0ea5ff] text-white shadow-[0_18px_36px_-22px_rgba(0,109,255,0.9)]"
                       : "text-slate-700 hover:bg-blue-50 hover:text-[#0046EA]"
@@ -270,7 +270,7 @@ export function CorporateSolutionsShowcase() {
                 >
                   <item.icon size={21} strokeWidth={1.8} />
                   <span className="min-w-0 flex-1 leading-tight">{item.label}</span>
-                  <ArrowRight size={16} className="transition group-hover:translate-x-1" />
+                  <ArrowRight size={16} className="hidden transition group-hover:translate-x-1 lg:block" />
                 </button>
               );
             })}
@@ -310,7 +310,7 @@ export function CorporateSolutionsShowcase() {
               <div className="mt-10 flex flex-col sm:flex-row sm:items-center justify-between gap-6 pt-6 border-t border-slate-100">
                 <Link
                   href={selected.href}
-                  className="inline-flex items-center gap-2 rounded-2xl border-2 border-[#0046EA] px-6 py-3 text-[14px] font-black text-[#0046EA] transition hover:bg-[#0046EA]/5"
+                  className="inline-flex flex-none items-center justify-center gap-2 whitespace-nowrap rounded-2xl border-2 border-[#0046EA] px-6 py-3 text-[14px] font-black text-[#0046EA] transition hover:bg-[#0046EA]/5"
                 >
                   Ver más <ArrowRight size={17} />
                 </Link>
@@ -330,7 +330,7 @@ export function CorporateSolutionsShowcase() {
             </div>
 
             {/* Columna de la Imagen */}
-            <div className="relative p-6 lg:p-8 flex items-stretch justify-center min-h-[340px] lg:min-h-auto">
+            <div className="relative hidden items-stretch justify-center p-6 lg:flex lg:p-8">
               <div
                 className="relative w-full min-h-[280px] lg:min-h-[360px] bg-gradient-to-br from-[#0046EA] via-[#006dff] to-[#0ea5ff] p-[3px] shadow-2xl transition-all duration-300 hover:scale-[1.01]"
                 style={{

@@ -122,13 +122,13 @@ export function Footer() {
             </li>
           </ul>
           <p className="mt-5 text-[11.5px] font-medium text-slate-400">
-            {company.legalNotice} · CUIT {company.cuit} · {company.address}
+            {company.legalNotice} · CUIT {company.cuit}
           </p>
         </div>
       </div>
 
       <div className="border-t border-white/5 bg-[#020306]">
-        <div className="mx-auto flex max-w-[1200px] flex-col gap-3 px-6 py-5 text-[11.5px] font-semibold text-slate-400 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mx-auto flex max-w-[1200px] flex-col gap-3 px-6 pb-24 pt-5 text-[11.5px] font-semibold text-slate-400 sm:flex-row sm:items-center sm:gap-8 sm:pb-5">
           <span>© {new Date().getFullYear()} {company.name}. Todos los derechos reservados.</span>
           <span className="flex gap-5">
             <Link href="/legales/privacidad" className="transition-colors hover:text-sky">Privacidad</Link>

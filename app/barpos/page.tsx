@@ -134,7 +134,7 @@ export default function BarposPage() {
               </div>
 
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <a href={quoteHref} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-14 items-center justify-center gap-2 rounded-lg bg-[linear-gradient(90deg,#ff7718,#ff8f1f,#ffb000)] px-6 py-3.5 text-[14px] font-extrabold text-white shadow-[0_18px_34px_-18px_rgba(255,122,24,0.9)] transition hover:-translate-y-0.5">
+                <a href={quoteHref} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-14 items-center justify-center gap-2 rounded-lg bg-brand shadow-[0_18px_32px_-18px_rgba(0,70,234,0.7)] hover:bg-brand-bright px-6 py-3.5 text-[14px] font-extrabold text-white transition hover:-translate-y-0.5">
                   <MessageCircle size={18} strokeWidth={2} /> Pedir cotización por WhatsApp
                 </a>
                 <Link href="#software" className="inline-flex min-h-14 items-center justify-center gap-2 rounded-lg border border-[#1254e8] bg-white px-6 py-3.5 text-[14px] font-extrabold text-[#1254e8] shadow-sm transition hover:bg-blue-50">
@@ -285,7 +285,7 @@ export default function BarposPage() {
                   </li>
                 ))}
               </ul>
-              <a href={resellerHref} target="_blank" rel="noopener noreferrer" className="mt-8 inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-[linear-gradient(90deg,#ff7718,#ff8f1f,#ffb000)] px-6 py-3 text-[14px] font-extrabold text-white shadow-[0_18px_34px_-18px_rgba(255,122,24,0.9)] transition hover:-translate-y-0.5">
+              <a href={resellerHref} target="_blank" rel="noopener noreferrer" className="mt-8 inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-white shadow-[0_18px_32px_-18px_rgba(0,0,0,0.55)] hover:bg-blue-50 px-6 py-3 text-[14px] font-extrabold text-brand transition hover:-translate-y-0.5">
                 <MessageCircle size={18} strokeWidth={2} /> Quiero ser distribuidor
               </a>
             </div>
