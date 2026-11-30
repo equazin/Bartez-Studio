@@ -1,7 +1,6 @@
 "use client";
 
-import { Suspense, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useState, useSyncExternalStore } from "react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import {
@@ -76,9 +75,19 @@ const highlights = [
   },
 ];
 
-function RfqInner() {
-  const searchParams = useSearchParams();
-  const origen = parseOrigen(searchParams.get("origen"));
+function subscribeToUrl(onChange: () => void): () => void {
+  window.addEventListener("popstate", onChange);
+  return () => window.removeEventListener("popstate", onChange);
+}
+
+function readOrigenFromUrl(): OrigenRfq {
+  return parseOrigen(new URLSearchParams(window.location.search).get("origen"));
+}
+
+export default function Rfq() {
+  // useSearchParams obligaba a renderizar toda la página solo en el navegador
+  // (el HTML inicial salía sin H1 ni texto). El origen se lee tras hidratar.
+  const origen = useSyncExternalStore<OrigenRfq>(subscribeToUrl, readOrigenFromUrl, () => "general");
   const banner = origen !== "general" ? origenBanners[origen] : null;
 
   const [submitted, setSubmitted] = useState(false);
@@ -590,21 +599,5 @@ function RfqInner() {
       </main>
       <Footer />
     </>
-  );
-}
-
-export default function Rfq() {
-  return (
-    <Suspense
-      fallback={
-        <>
-          <Navbar />
-          <main id="main-content" className="min-h-screen bg-white" />
-          <Footer />
-        </>
-      }
-    >
-      <RfqInner />
-    </Suspense>
   );
 }

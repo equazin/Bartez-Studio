@@ -72,6 +72,15 @@ test("todas las páginas públicas definen su metadata con pageMetadata", () => 
   assert.deepEqual(missing, []);
 });
 
+// useSearchParams en la página hace que Next la renderice solo en el navegador:
+// el HTML inicial sale sin H1 ni texto para buscadores (pasó con /rfq).
+test("ninguna página pública usa useSearchParams", () => {
+  const offenders = publicPages(APP_DIR).filter((page) =>
+    readFileSync(join(APP_DIR, page), "utf8").includes("useSearchParams("),
+  );
+  assert.deepEqual(offenders, []);
+});
+
 test("el layout raíz no define canonical (lo heredarían todas las páginas)", () => {
   assert.ok(!readFileSync(join(APP_DIR, "layout.tsx"), "utf8").includes("canonical"));
 });
