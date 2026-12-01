@@ -41,3 +41,6 @@ tmp/
 # Artefactos de build locales
 /output/
 desktop/build/
+
+# Scripts sueltos de diagnostico/mantenimiento (no forman parte de la app)
+scratchpad/

@@ -5,10 +5,8 @@
  * Estrategia:
  *  - PNG con transparencia (barpos/*, home/hero-it-equipment-transparent.png)
  *    → PNG palletizado + comprimido con quality/effort altos, manteniendo alpha.
- *  - PNG opaco (home/warehouse-hero.png) → convierte a JPEG con calidad 82.
- *    NOTA: solo funciona si la imagen NO tiene transparencia real y el
- *    consumidor no depende de PNG específicamente. Warehouse-hero se usa
- *    detrás de un gradient, así que JPEG está bien.
+ *  - PNG opaco listado en CONVERT_TO_JPG → convierte a JPEG con calidad 82.
+ *    Solo sirve si la imagen NO tiene transparencia real.
  *  - JPEG existentes → recomprime con mozjpeg quality 82 si excede budget.
  *
  * Idempotente: si el archivo ya está bajo el budget, no lo toca.
@@ -32,7 +30,7 @@ const BUDGETS = {
 
 // Casos especiales: PNGs que en realidad no necesitan alpha y podemos
 // convertir a JPEG. Se listan por ruta relativa desde public/photos.
-const CONVERT_TO_JPG = new Set(["home/warehouse-hero.png"]);
+const CONVERT_TO_JPG = new Set([]);
 
 async function optimizeFile(fullPath, relPath) {
   const ext = path.extname(fullPath).toLowerCase().slice(1);

@@ -16,7 +16,6 @@ const config: Config = {
         accent: "#0ea5ff",
         sky: "#0ea5ff",
         emerald: "#10B981",
-        sunset: "#ff8f1f",
         bronce: "#B8956A",
       },
       fontFamily: {
