@@ -257,7 +257,7 @@ export function InternalHeroMedia({
   return (
     <div className={cn("overflow-hidden rounded-lg border border-slate-200 bg-white shadow-[0_28px_70px_-46px_rgba(17,20,42,0.42)]", className)}>
       {image ? (
-        <div className="relative aspect-[16/10] overflow-hidden bg-slate-100">
+        <div className="relative hidden aspect-[16/10] overflow-hidden bg-slate-100 sm:block">
           <Image
             src={image}
             alt={imageAlt}
@@ -316,7 +316,7 @@ export function InternalSection({
   return (
     <section
       className={cn(
-        "py-16 md:py-20",
+        "py-12 md:py-20",
         tone === "soft" && "border-y border-slate-200 bg-[#f7f9fc]",
         tone === "blue" && "bg-[#eef4ff]",
         tone === "white" && "bg-white",
@@ -359,12 +359,14 @@ export function InternalFeatureGrid({
       {features.map((feature) => {
         const Icon = feature.icon ?? CheckCircle2;
         return (
-          <article key={feature.title} className="rounded-lg border border-slate-200 bg-white p-6 shadow-[0_18px_50px_-40px_rgba(17,20,42,0.35)] transition hover:-translate-y-0.5 hover:border-blue-200">
-            <span className="grid size-11 place-items-center rounded-lg border border-blue-100 bg-blue-50">
+          <article key={feature.title} className="flex gap-4 rounded-lg border border-slate-200 bg-white p-4 shadow-[0_18px_50px_-40px_rgba(17,20,42,0.35)] transition hover:-translate-y-0.5 hover:border-blue-200 sm:block sm:p-6">
+            <span className="grid size-11 flex-none place-items-center rounded-lg border border-blue-100 bg-blue-50">
               <Icon className="size-5 text-brand" strokeWidth={1.7} />
             </span>
-            <h3 className="mt-5 font-display text-[17px] font-semibold text-ink">{feature.title}</h3>
-            <p className="mt-2 text-[13.5px] leading-relaxed text-slate-600">{feature.description}</p>
+            <div className="min-w-0">
+              <h3 className="font-display text-[16px] font-semibold text-ink sm:mt-5 sm:text-[17px]">{feature.title}</h3>
+              <p className="mt-1.5 text-[13.5px] leading-relaxed text-slate-600 sm:mt-2">{feature.description}</p>
+            </div>
           </article>
         );
       })}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import {
@@ -158,6 +159,7 @@ export default function Configurador() {
     <>
       <Navbar />
       <main id="main-content" className="min-h-screen bg-white">
+        <Breadcrumbs />
         {/* Hero */}
         <section className="relative overflow-hidden border-b border-slate-200 bg-[#f7f9fc] pb-16 pt-14 text-ink md:pb-20 md:pt-20">
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_50%_at_50%_-10%,rgba(0,70,234,0.10),transparent)]" />

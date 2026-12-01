@@ -166,7 +166,7 @@ export default function CatalogoPage() {
         <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {families.map((family) => (
             <article key={family.title} id={family.anchor} className="scroll-mt-24 group overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:border-blue-200">
-              <div className="relative aspect-[16/8] overflow-hidden bg-slate-100">
+              <div className="relative hidden aspect-[16/8] overflow-hidden bg-slate-100 sm:block">
                 <Image src={family.image} alt={family.title} fill sizes="(max-width: 1024px) 100vw, 33vw" className="object-cover transition duration-500 group-hover:scale-[1.03]" />
               </div>
               <div className="p-6">

@@ -205,9 +205,9 @@ export default function BarposPage() {
               </div>
             </div>
 
-            <div className="grid gap-5 md:grid-cols-3">
+            <div className="no-scrollbar -mx-5 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-2 md:mx-0 md:grid md:grid-cols-3 md:gap-5 md:overflow-visible md:px-0 md:pb-0">
               {productCards.map((product, index) => (
-                <article key={product.title} className="relative rounded-lg border border-[#cbdcfb] bg-white p-5 shadow-[0_20px_60px_-50px_rgba(17,20,42,0.7)]">
+                <article key={product.title} className="relative w-[80%] flex-none snap-start md:w-auto rounded-lg border border-[#cbdcfb] bg-white p-5 shadow-[0_20px_60px_-50px_rgba(17,20,42,0.7)]">
                   {index < productCards.length - 1 ? (
                     <div className="absolute -right-5 top-[38%] z-20 hidden size-10 place-items-center rounded-full bg-[#1254e8] text-[28px] font-black leading-none text-white shadow-lg md:grid">
                       +

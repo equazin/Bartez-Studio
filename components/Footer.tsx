@@ -26,9 +26,9 @@ const toolsLinks = [
 export function Footer() {
   return (
     <footer className="border-t border-white/10 bg-[#04060d] text-slate-300">
-      <div className="mx-auto grid max-w-[1200px] gap-10 px-6 py-14 md:grid-cols-[1.6fr_1fr_1fr_1.2fr]">
+      <div className="mx-auto grid max-w-[1200px] grid-cols-2 gap-x-6 gap-y-10 px-6 py-12 md:grid-cols-[1.6fr_1fr_1fr_1.2fr] md:gap-10 md:py-14">
         {/* Brand column — dominant, with right separator */}
-        <div className="flex flex-col items-start md:border-r md:border-white/5 md:pr-8">
+        <div className="col-span-2 flex flex-col items-start md:col-span-1 md:border-r md:border-white/5 md:pr-8">
           <Link href="/" className="inline-flex items-center" aria-label="Bartez — inicio">
             <Image
               src="/brand/bartez-logo.png"
@@ -97,7 +97,7 @@ export function Footer() {
         </div>
 
         {/* Contact — highlighted with icons and brighter colors */}
-        <div>
+        <div className="col-span-2 md:col-span-1">
           <p className="text-[11.5px] font-bold uppercase tracking-[0.13em] text-sky">Contacto</p>
           <ul className="mt-4 grid gap-3 text-[13.5px]">
             <li>
