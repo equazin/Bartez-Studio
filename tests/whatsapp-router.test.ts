@@ -747,3 +747,45 @@ test("un mensaje entrante actualiza la fecha de la conversación para que el pan
     net.restore();
   }
 });
+
+test("foto sin texto: el bot no la puede abrir, deriva a una persona y lo dice", async () => {
+  seedConversation("active", []);
+  const net = mockFetch(AI_ASKS_DATA);
+  try {
+    await handleIncomingMessage({ ...inbound(""), messageType: "image" as const, mediaId: "img_1" });
+    assert.equal(net.aiCalls(), 0);
+    assert.equal(net.sentTexts().length, 1);
+    assert.ok(net.sentTexts()[0].includes("no puede abrirlo"));
+    assert.equal(prismaMock.conversations[0].status, "escalated");
+    const stored = prismaMock.messages.find((m) => m.direction === "inbound");
+    assert.equal(stored.body, "[Imagen]", "el panel muestra qué mandó el cliente");
+  } finally {
+    net.restore();
+  }
+});
+
+test("foto con texto: la IA atiende la consulta escrita", async () => {
+  seedConversation("active", []);
+  const net = mockFetch(AI_ASKS_DATA);
+  try {
+    await handleIncomingMessage({ ...inbound("Necesito 5 de estas notebooks"), messageType: "image" as const, mediaId: "img_2" });
+    assert.equal(net.aiCalls(), 1);
+    assert.deepEqual(net.sentTexts(), [AI_ASKS_DATA.reply]);
+    assert.equal(prismaMock.conversations[0].status, "active");
+  } finally {
+    net.restore();
+  }
+});
+
+test("audio sin transcripción habilitada: deriva a una persona", async () => {
+  seedConversation("active", []);
+  const net = mockFetch(AI_ASKS_DATA);
+  try {
+    await handleIncomingMessage({ ...inbound(""), messageType: "audio" as const, mediaId: "aud_1" });
+    assert.equal(net.aiCalls(), 0);
+    assert.ok(net.sentTexts()[0].includes("tu audio"));
+    assert.equal(prismaMock.conversations[0].status, "escalated");
+  } finally {
+    net.restore();
+  }
+});

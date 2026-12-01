@@ -190,3 +190,15 @@ test("validateSignature returns false for empty signature", async () => {
   const result = await validateSignature("test body", "");
   assert.equal(result, false);
 });
+
+test("parseWebhookPayload toma el texto que acompaña a una imagen", () => {
+  const result = parseWebhookPayload({
+    object: "whatsapp_business_account",
+    entry: [{ changes: [{ field: "messages", value: {
+      contacts: [{ wa_id: "5493410000000", profile: { name: "Cliente" } }],
+      messages: [{ id: "wamid.caption", from: "5493410000000", timestamp: "1700000000", type: "image", image: { id: "img_9", caption: "  Necesito 3 de estos  " } }],
+    } }] }],
+  });
+  assert.equal(result?.messageType, "image");
+  assert.equal(result?.body, "Necesito 3 de estos");
+});

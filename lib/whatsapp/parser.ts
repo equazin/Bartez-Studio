@@ -128,11 +128,11 @@ export function parseWebhookPayload(body: unknown): ParsedMessage | null {
 
   // --- Media messages (image / document / audio) ---
   if (message.type === "image" || message.type === "document" || message.type === "audio") {
-    const mediaObj = message[message.type] as { id?: string } | undefined;
+    const mediaObj = message[message.type] as { id?: string; caption?: string } | undefined;
     return {
       ...base,
       messageType: message.type,
-      body: "",
+      body: mediaObj?.caption?.trim() ?? "",
       mediaId: mediaObj?.id,
     };
   }

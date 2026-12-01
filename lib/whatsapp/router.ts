@@ -24,6 +24,13 @@ const ESCALATED_ACK_INTERVAL_MS = DAY_MS;
 /** Mensajes seguidos del cliente dentro de este lapso generan un solo aviso al equipo. */
 const TEAM_NOTIFY_BURST_GAP_MS = 30 * 60 * 1000;
 
+/** Cómo se nombra cada adjunto, en el panel y en la respuesta al cliente. */
+const MEDIA_LABELS: Partial<Record<ParsedMessage["messageType"], { panel: string; reply: string }>> = {
+  image: { panel: "[Imagen]", reply: "tu imagen" },
+  document: { panel: "[Documento]", reply: "tu archivo" },
+  audio: { panel: "[Audio]", reply: "tu audio" },
+};
+
 const ESCALATED_ACK_TEXT = `Recibimos tu mensaje. Tu consulta ya está con el equipo comercial, que te va a responder por este mismo chat. Horario de atención: ${contact.hours}.`;
 
 interface ConversationTimeline {
@@ -112,12 +119,7 @@ export async function handleIncomingMessage(message: ParsedMessage): Promise<voi
   // Handle voice notes / audio messages only when explicitly enabled.
   if (message.messageType === "audio" && message.mediaId) {
     if (!WHATSAPP_AUDIO_TRANSCRIPTION_ENABLED) {
-      await createAndSendOutbound(
-        db,
-        conversation.id,
-        message.senderPhone,
-        "Por ahora prefiero que me escribas la consulta por texto, así puedo derivarla correctamente al equipo comercial. ✍️",
-      );
+      await escalateUnreadableMedia(db, conversation, message);
       return;
     }
 
@@ -145,6 +147,12 @@ export async function handleIncomingMessage(message: ParsedMessage): Promise<voi
       );
       return;
     }
+  }
+
+  // Foto o documento sin texto: el bot no puede abrirlo, lo atiende una persona.
+  if (!userText && (message.messageType === "image" || message.messageType === "document")) {
+    await escalateUnreadableMedia(db, conversation, message);
+    return;
   }
 
   // Skip AI processing for unsupported message types.
@@ -259,7 +267,7 @@ async function createInboundMessage(db: any, conversationId: string, message: Pa
         waMessageId: message.messageId,
         direction: "inbound",
         type: message.messageType,
-        body: message.body || null,
+        body: message.body || MEDIA_LABELS[message.messageType]?.panel || null,
         metadata: message.replyId ? { replyId: message.replyId } : undefined,
       },
     });
@@ -356,6 +364,35 @@ async function handleEscalatedMessage(
       { escalatedAck: true },
     );
   }
+}
+
+/**
+ * El cliente mandó un adjunto que el bot no puede abrir. En vez de pedirle que
+ * escriba y arriesgar que no vuelva, se deriva a una persona y se avisa al equipo.
+ */
+async function escalateUnreadableMedia(
+  db: any,
+  conversation: { id: string; status: string; profileName?: string | null; category?: string | null },
+  message: ParsedMessage,
+): Promise<void> {
+  const label = MEDIA_LABELS[message.messageType];
+  await createAndSendOutbound(
+    db,
+    conversation.id,
+    message.senderPhone,
+    `Recibí ${label?.reply ?? "tu mensaje"}, pero este asistente automático no puede abrirlo. Ya le avisé al equipo comercial para que siga la conversación con vos por este mismo chat. Si podés, dejá por escrito qué necesitás así el asesor ya lo tiene.`,
+    conversation.category ?? undefined,
+    { unreadableMedia: message.messageType },
+  );
+  if (conversation.status !== "escalated") {
+    await db.waConversation.update({ where: { id: conversation.id }, data: { status: "escalated" } });
+  }
+  await notifyTeamOfEscalatedMessage({
+    conversationId: conversation.id,
+    customerName: conversation.profileName || message.senderName || message.senderPhone,
+    customerPhone: message.senderPhone,
+    text: `${label?.panel ?? "[Adjunto]"} El cliente envió un adjunto que el bot no puede abrir. El panel no muestra archivos: pedile que lo reenvíe o que detalle la consulta por texto.`,
+  });
 }
 
 /** Devuelve false cuando el texto no es un SI/NO claro: el mensaje sigue el flujo normal. */
