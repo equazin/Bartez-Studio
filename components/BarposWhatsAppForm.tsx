@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, MessageCircle, Send } from "lucide-react";
+import { getAttribution } from "@/lib/attribution";
+import { trackConversion } from "@/components/Analytics";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 
 const businessTypes = [
@@ -143,6 +145,7 @@ export function BarposWhatsAppForm() {
       const persisted = await persistLead(form);
 
       if (mode === "whatsapp") {
+        if (persisted) trackConversion("generate_lead", { source: "barpos-whatsapp" });
         const waUrl = buildWhatsAppUrl("barpos", buildDetails(form));
         if (waTab && !waTab.closed) waTab.location.href = waUrl;
         else window.location.assign(waUrl);

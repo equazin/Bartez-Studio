@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, MessageCircle, Send } from "lucide-react";
-import { track } from "@/components/Analytics";
+import { getAttribution } from "@/lib/attribution";
+import { track, trackConversion } from "@/components/Analytics";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 
 const inputClass =
@@ -61,6 +62,7 @@ async function persistLead(form: FormState): Promise<boolean> {
         email: form.email,
         telefono: form.telefono,
         tipoConsulta: "cuenta",
+        attribution: getAttribution(),
         mensaje: [
           form.mensaje,
           `Tipo de canal: ${form.tipo}`,
@@ -109,6 +111,7 @@ export function ResellerWhatsAppForm() {
       const persisted = await persistLead(form);
 
       if (mode === "whatsapp") {
+        if (persisted) trackConversion("generate_lead", { source: "revendedores-whatsapp" });
         const waUrl = buildWhatsAppUrl("reseller", buildDetails(form));
         if (waTab && !waTab.closed) waTab.location.href = waUrl;
         else window.location.assign(waUrl);

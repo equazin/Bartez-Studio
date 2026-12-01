@@ -19,7 +19,8 @@ import {
   Cctv,
   type LucideIcon,
 } from "lucide-react";
-import { track } from "@/components/Analytics";
+import { getAttribution } from "@/lib/attribution";
+import { track, trackConversion } from "@/components/Analytics";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 
 type OrigenRfq = "gobierno" | "proyecto" | "cctv" | "general";
@@ -196,6 +197,7 @@ export default function Rfq() {
         );
         return;
       }
+      trackConversion("generate_lead", { source: "rfq" });
       setSubmitted(true);
     } finally {
       setSending(false);
@@ -209,7 +211,9 @@ export default function Rfq() {
     // de popups, y persistimos el lead en paralelo antes de setear la URL.
     const waTab = window.open("about:blank", "_blank", "noopener,noreferrer");
     const waUrl = buildWhatsAppUrl("rfq", buildDetails());
-    void persistLead().finally(() => {
+    void persistLead().then((persisted) => {
+      if (persisted) trackConversion("generate_lead", { source: "rfq-whatsapp" });
+    }).finally(() => {
       if (waTab && !waTab.closed) waTab.location.href = waUrl;
       else window.location.assign(waUrl);
       setWaSending(false);

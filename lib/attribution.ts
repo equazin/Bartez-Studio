@@ -92,3 +92,47 @@ export function getAttribution(): Attribution {
   }
   return undefined;
 }
+
+const REF_COOKIE_NAME = "bz_ref";
+const REF_FORMAT = /^[A-Z0-9]{6}$/;
+
+/** Código de referencia ya obtenido para este visitante, si lo hay. */
+export function getWhatsAppRef(): string | null {
+  const stored = readCookie(REF_COOKIE_NAME);
+  return stored && REF_FORMAT.test(stored) ? stored : null;
+}
+
+/**
+ * Si el visitante llegó desde un anuncio, guarda su atribución en el servidor
+ * y conserva el código corto que la identifica. Una sola vez por visitante.
+ */
+export async function ensureWhatsAppRef(): Promise<void> {
+  if (typeof window === "undefined" || getWhatsAppRef()) return;
+  const attribution = getAttribution();
+  if (!hasSignal(attribution)) return;
+  try {
+    const res = await fetch("/api/attribution/ref", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ attribution }),
+    });
+    const data = (await res.json()) as { ok?: boolean; code?: string };
+    if (res.ok && data.code && REF_FORMAT.test(data.code)) writeCookie(REF_COOKIE_NAME, data.code, MAX_AGE_DAYS);
+  } catch {
+    // Sin código el enlace de WhatsApp funciona igual; solo se pierde la atribución.
+  }
+}
+
+/** Agrega "Ref: CODIGO" al mensaje precargado de un enlace de WhatsApp. */
+export function withWhatsAppRef(url: string, ref: string | null = getWhatsAppRef()): string {
+  if (!ref) return url;
+  try {
+    const parsed = new URL(url);
+    const text = parsed.searchParams.get("text") ?? "";
+    if (text.includes(`Ref: ${ref}`)) return url;
+    parsed.searchParams.set("text", text ? `${text}\nRef: ${ref}` : `Ref: ${ref}`);
+    return parsed.toString();
+  } catch {
+    return url;
+  }
+}

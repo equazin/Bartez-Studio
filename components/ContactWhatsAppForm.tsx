@@ -14,7 +14,8 @@ import {
   ShieldQuestion,
   type LucideIcon,
 } from "lucide-react";
-import { track } from "@/components/Analytics";
+import { getAttribution } from "@/lib/attribution";
+import { track, trackConversion } from "@/components/Analytics";
 import { buildWhatsAppUrl, type WhatsAppIntent } from "@/lib/whatsapp";
 
 type Intent = "chooser" | "puntual" | "otros";
@@ -91,6 +92,7 @@ async function persistLead(form: FormState, topic: Topic, intent: Intent): Promi
         tipoConsulta: topic.tipo,
         mensaje: form.mensaje,
         origen: intent === "otros" ? "web-contacto-otros" : "web-contacto-puntual",
+        attribution: getAttribution(),
         website: form.website,
       }),
     });
@@ -184,6 +186,7 @@ export function ContactWhatsAppForm() {
       const persisted = await persistLead(form, topic, intent);
 
       if (mode === "whatsapp") {
+        if (persisted) trackConversion("generate_lead", { source: "contacto-whatsapp" });
         const waUrl = buildWhatsAppUrl(topic.intent, buildWhatsAppDetails(form, intent));
         if (waTab && !waTab.closed) waTab.location.href = waUrl;
         else window.location.assign(waUrl);

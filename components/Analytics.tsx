@@ -3,6 +3,12 @@
 import { useEffect, useSyncExternalStore } from "react";
 import Script from "next/script";
 import { getConsentSnapshot, subscribeConsent } from "../lib/consent";
+import { withWhatsAppRef } from "../lib/attribution";
+
+// Google Ads: ID de la cuenta (AW-XXXXXXXXX) y etiqueta de cada acción de conversión.
+const ADS_ID = process.env.NEXT_PUBLIC_GOOGLE_ADS_ID;
+const ADS_LEAD_LABEL = process.env.NEXT_PUBLIC_GOOGLE_ADS_LEAD_LABEL;
+const ADS_WHATSAPP_LABEL = process.env.NEXT_PUBLIC_GOOGLE_ADS_WHATSAPP_LABEL;
 
 /**
  * Analítica: GA4 + Meta Pixel + Microsoft Clarity (heatmaps).
@@ -10,6 +16,7 @@ import { getConsentSnapshot, subscribeConsent } from "../lib/consent";
  *  - NEXT_PUBLIC_GA4_ID
  *  - NEXT_PUBLIC_META_PIXEL_ID
  *  - NEXT_PUBLIC_CLARITY_ID
+ *  - NEXT_PUBLIC_GOOGLE_ADS_ID (+ _LEAD_LABEL y _WHATSAPP_LABEL para las conversiones)
  */
 export function Analytics() {
   const consent = useSyncExternalStore(subscribeConsent, getConsentSnapshot, () => null);
@@ -17,11 +24,20 @@ export function Analytics() {
   const pixel = process.env.NEXT_PUBLIC_META_PIXEL_ID;
   const clarity = process.env.NEXT_PUBLIC_CLARITY_ID;
 
-  // Tracking declarativo: cualquier elemento con [data-track] dispara un evento al click.
+  // Tracking declarativo: todo enlace a WhatsApp cuenta como contacto, y
+  // cualquier otro elemento con [data-track] dispara su propio evento.
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
-      const el = (e.target as HTMLElement)?.closest("[data-track]");
-      if (el) track((el as HTMLElement).dataset.track || "cta_click", { label: (el as HTMLElement).innerText?.slice(0, 40) });
+      const target = e.target as HTMLElement | null;
+      const waLink = target?.closest<HTMLAnchorElement>('a[href*="wa.me/"]');
+      if (waLink) {
+        // Antes de que el navegador siga el enlace: suma el código de atribución.
+        waLink.href = withWhatsAppRef(waLink.href);
+        trackWhatsAppClick(waLink.dataset.track || "enlace");
+        return;
+      }
+      const el = target?.closest<HTMLElement>("[data-track]");
+      if (el) track(el.dataset.track || "cta_click", { label: el.innerText?.slice(0, 40) });
     };
     document.addEventListener("click", onClick);
     return () => document.removeEventListener("click", onClick);
@@ -31,12 +47,12 @@ export function Analytics() {
 
   return (
     <>
-      {ga && (
+      {(ga || ADS_ID) && (
         <>
-          <Script src={`https://www.googletagmanager.com/gtag/js?id=${ga}`} strategy="afterInteractive" />
+          <Script src={`https://www.googletagmanager.com/gtag/js?id=${ga || ADS_ID}`} strategy="afterInteractive" />
           <Script id="ga4" strategy="afterInteractive">
             {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
-            gtag('js',new Date());gtag('config','${ga}');`}
+            gtag('js',new Date());${ga ? `gtag('config','${ga}');` : ""}${ADS_ID ? `gtag('config','${ADS_ID}');` : ""}`}
           </Script>
         </>
       )}
@@ -69,9 +85,25 @@ export function track(event: string, params?: Record<string, unknown>) {
   if (window.fbq) window.fbq("trackCustom", event, params);
 }
 
+/** Conversión de Google Ads. No hace nada si la cuenta o la etiqueta no están configuradas. */
+function adsConversion(label: string | undefined) {
+  if (typeof window === "undefined" || !ADS_ID || !label) return;
+  // @ts-expect-error gtag inyectado por la etiqueta de Google
+  if (window.gtag) window.gtag("event", "conversion", { send_to: `${ADS_ID}/${label}` });
+}
+
+/** Clic en un enlace a WhatsApp: contacto iniciado (todavía no es un lead con datos). */
+export function trackWhatsAppClick(placement: string) {
+  track("whatsapp_click", { placement, page: typeof window === "undefined" ? "" : window.location.pathname });
+  adsConversion(ADS_WHATSAPP_LABEL);
+  // @ts-expect-error fbq estándar de Contact
+  if (typeof window !== "undefined" && window.fbq) window.fbq("track", "Contact");
+}
+
 /** Conversión (lead). Mantiene compatibilidad con /gracias. */
 export function trackConversion(event: string, params?: Record<string, unknown>) {
   track(event, params);
+  adsConversion(ADS_LEAD_LABEL);
   // @ts-expect-error fbq estándar de Lead
   if (typeof window !== "undefined" && window.fbq) window.fbq("track", "Lead", params);
 }

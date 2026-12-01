@@ -789,3 +789,31 @@ test("audio sin transcripción habilitada: deriva a una persona", async () => {
     net.restore();
   }
 });
+
+test("el lead de WhatsApp lleva la atribución del anuncio y la IA no ve el código", async () => {
+  seedConversation("active", []);
+  const attribution = { gclid: "Cj0KCQ-test", utmCampaign: "servidores" };
+  (prismaMock as any).domainEvent = {
+    findFirst: async () => ({ payload: { code: "K7Q2MD", attribution } }),
+  };
+  (prismaMock.waMessage as any).findFirst = async (args: any) =>
+    prismaMock.messages.find((m) => m.conversationId === args.where.conversationId && m.direction === "inbound" && (m.body ?? "").includes("Ref:")) ?? null;
+  const aiBodies: string[] = [];
+  const net = mockFetch({ reply: "Tomé nota.", category: "cotizacion", shouldEscalate: true, leadData: { empresa: "Acme SA", necesidad: "2 servidores" } });
+  const wrapped = global.fetch;
+  global.fetch = (async (url: string, options: any) => {
+    if (url.includes("api.anthropic.com")) aiBodies.push(options.body);
+    return wrapped(url, options);
+  }) as any;
+  try {
+    await handleIncomingMessage(inbound("Necesito 2 servidores para Acme SA\nRef: K7Q2MD"));
+    const pending = prismaMock.messages.find((m) => m.metadata?.pendingLead)?.metadata.pendingLead;
+    assert.deepEqual(pending.attribution, attribution);
+    assert.equal(aiBodies.length, 1);
+    assert.ok(!aiBodies[0].includes("K7Q2MD"), "el código no viaja al modelo");
+  } finally {
+    net.restore();
+    delete (prismaMock as any).domainEvent;
+    delete (prismaMock.waMessage as any).findFirst;
+  }
+});

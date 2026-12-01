@@ -13,6 +13,7 @@ import type { Lead } from "../schema.ts";
 import { contact } from "../../constants/company.ts";
 import { notifyTeamOfEscalatedMessage } from "./team-notify.ts";
 import { ESCALATED_DORMANT_AFTER_MS } from "./conversation-list.ts";
+import { findAttributionForConversation, stripRefCode } from "./attribution-ref.ts";
 
 const PENDING_LEAD_STATUS = "pending_lead_confirmation";
 
@@ -180,7 +181,8 @@ export async function handleIncomingMessage(message: ParsedMessage): Promise<voi
       content: msg.body ?? "",
     }));
 
-  const aiResult = await processWithAI(userText, history);
+  // "Ref: XXXXXX" identifica el anuncio de origen; no es parte de la consulta.
+  const aiResult = await processWithAI(stripRefCode(userText) || userText, history);
 
   // La IA se cayó: derivamos a un humano y cortamos acá. `category` y
   // `leadData` no son una clasificación real, así que armar un lead con ellos
@@ -206,7 +208,7 @@ export async function handleIncomingMessage(message: ParsedMessage): Promise<voi
   let pendingLead: Lead | null = null;
 
   if (shouldCreateLead && !conversation.leadCreated && WHATSAPP_REQUIRE_LEAD_CONFIRMATION) {
-    pendingLead = buildLeadFromAI(aiResult, message, conversation);
+    pendingLead = await buildAttributedLead(db, aiResult, message, conversation);
     outboundMetadata = { pendingLead };
     finalReply = appendLeadConsentPrompt(aiResult.reply);
   }
@@ -222,7 +224,7 @@ export async function handleIncomingMessage(message: ParsedMessage): Promise<voi
 
   if (shouldCreateLead && !conversation.leadCreated && !WHATSAPP_REQUIRE_LEAD_CONFIRMATION) {
     try {
-      const lead = buildLeadFromAI(aiResult, message, conversation);
+      const lead = await buildAttributedLead(db, aiResult, message, conversation);
       // processLead no lanza: aísla el fallo de cada destino y lo reporta en
       // `persisted`. Si no quedó guardado en ninguno, NO marcamos leadCreated,
       // porque ese flag bloquea cualquier intento posterior en la conversación.
@@ -519,6 +521,16 @@ function isUniqueConstraintError(error: unknown): boolean {
 function hasEnoughLeadData(aiResult: AIResponse): boolean {
   if (!aiResult.leadData) return false;
   return Boolean(aiResult.leadData.empresa && aiResult.leadData.necesidad);
+}
+
+async function buildAttributedLead(
+  db: any,
+  aiResult: AIResponse,
+  message: ParsedMessage,
+  conversation: { id: string; waId: string; profileName?: string | null },
+): Promise<Lead> {
+  const attribution = await findAttributionForConversation(db, conversation.id);
+  return { ...buildLeadFromAI(aiResult, message, conversation), ...(attribution ? { attribution } : {}) };
 }
 
 function buildLeadFromAI(
